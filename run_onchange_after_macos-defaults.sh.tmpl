@@ -1,0 +1,17 @@
+#!/bin/bash
+# Writes the defaults in .chezmoidata/macos.toml when "defaults" is picked.
+# Turning it off later keeps the values: macOS has no record of the old ones.
+set -euo pipefail
+{{- if has "defaults" .macos }}
+{{-   range .macos_defaults }}
+{{-     $kind := kindOf .value }}
+defaults write {{ .domain }} {{ .key }} {{ if eq $kind "bool" }}-bool {{ .value }}{{ else if eq $kind "string" }}-string '{{ .value | replace "'" "'\\''" }}'{{ else if eq $kind "float64" }}-float {{ .value }}{{ else }}-int {{ .value }}{{ end }}
+{{-   end }}
+{{-   $restart := list }}
+{{-   range .macos_defaults }}{{ if hasKey . "restart" }}{{ $restart = append $restart .restart }}{{ end }}{{ end }}
+
+# The app may not be running, for example in CI.
+{{-   range $restart | uniq }}
+killall {{ . }} 2>/dev/null || true
+{{-   end }}
+{{- end }}

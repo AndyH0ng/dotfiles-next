@@ -48,6 +48,16 @@ check schema "when and requires point at existing multi options" '
   | all($q[]; [(.when // [])[], ((.requires // {}) | .[] | .[])]
       | all(split(".") as [$k, $o] | ($multi[$k] // []) | index([$o]) != null))'
 
+# A data key named like a question is replaced by that answer, so templates
+# reading the data table break once the question is answered.
+for f in "$src"/.chezmoidata/*.toml; do
+  name=.chezmoidata/$(basename "$f")
+  [ "$name" = .chezmoidata/choices.toml ] && continue
+  keys=$(render "{{ include \"$name\" | fromToml | keys | toJson }}")
+  check schema "$name has no key named like a question" "
+    ($keys) - [\$q[].key] == ($keys)"
+done
+
 init default ''
 check default "every answer is its default" '
   all($q[]; .key as $k | $data[$k] == .default)'
@@ -78,9 +88,18 @@ mcp = ["chrome-devtools"]'
 check requires "codex turns on python and chrome-devtools turns on bun" '
   ($data.languages | sort) == ["bun", "node", "python"]'
 
-# Every run_ script must pass shellcheck after rendering with each case's answers.
+# Every file must render with each case's answers, and every run_ script must
+# pass shellcheck after rendering.
 for home in "$tmp"/*/; do
   [ -f "$home/.config/chezmoi/chezmoi.toml" ] || continue
+  name=$(basename "$home")
+  if HOME="$home" XDG_CONFIG_HOME="$home/.config" chezmoi apply --dry-run --force --source "$src" >/dev/null 2>"$home/apply"; then
+    echo "ok   $name: apply --dry-run"
+  else
+    echo "FAIL $name: apply --dry-run" >&2
+    cat "$home/apply" >&2
+    status=1
+  fi
   for f in "$src"/run_*.tmpl; do
     [ -e "$f" ] || continue
     name=$(basename "$home"):$(basename "$f")
