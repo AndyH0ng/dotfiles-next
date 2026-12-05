@@ -39,15 +39,12 @@ cask "font-pretendard"
 {{- if eq .font "sf-mono-ligature" }}
 tap "andyh0ng/tap"
 cask "andyh0ng/tap/font-liga-sf-mono-nerd-font"
-{{- else }}
-cask "font-symbols-only-nerd-font"
-{{-   if eq .font "cascadia-code" }}
+{{- else if eq .font "cascadia-code" }}
 cask "font-cascadia-code"
-{{-   else if eq .font "ibm-plex-mono" }}
+{{- else if eq .font "ibm-plex-mono" }}
 cask "font-ibm-plex-mono"
-{{-   else if eq .font "sf-mono" }}
+{{- else if eq .font "sf-mono" }}
 cask "font-sf-mono"
-{{-   end }}
 {{- end }}
 
 {{- if .vscode }}
