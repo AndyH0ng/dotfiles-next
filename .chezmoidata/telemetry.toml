@@ -1,0 +1,22 @@
+# Turns off usage reporting for the shell tools. Claude Code and Codex keep
+# theirs in claude.toml and codex.toml.
+#   env       every shell; HOMEBREW_* also go to ~/.homebrew/brew.env
+#   commands  run once after apply when the tool is installed
+
+[telemetry.env]
+DO_NOT_TRACK = "1"
+HOMEBREW_NO_ANALYTICS = "1"
+CR_CLI_TELEMETRY_DISABLED = "1"     # coderabbit
+NEXT_TELEMETRY_DISABLED = "1"
+TURBO_TELEMETRY_DISABLED = "1"
+ASTRO_TELEMETRY_DISABLED = "1"
+STORYBOOK_DISABLE_TELEMETRY = "1"
+WRANGLER_SEND_METRICS = "false"
+
+[[telemetry.commands]]
+tool = "brew"
+run = "brew analytics off"
+
+[[telemetry.commands]]
+tool = "gh"
+run = "gh config set telemetry disabled"
