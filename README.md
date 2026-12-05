@@ -1,6 +1,6 @@
 # dotfiles
 
-명령 한 줄로 새 Mac에 개발 환경을 갖출 수 있어요. 설치할 때 폰트, 언어, AI 에이전트 같은 선택지를 고르면 고른 것만 설치하고 설정해요. 셸은 zsh, 터미널은 Ghostty예요.
+명령 한 줄로 새 Mac에 개발 환경을 갖출 수 있어요. 설치할 때 폰트, 언어, AI 에이전트 같은 선택지를 고르면 고른 것만 설치하고 설정해요. 셸은 zsh, 터미널은 Ghostty예요. 설치와 적용은 [chezmoi](https://chezmoi.io/)가 맡아요.
 
 > [!IMPORTANT]
 > Apple Silicon Mac만 지원해요. Homebrew가 `/opt/homebrew`에 있다고 가정하기 때문이에요.
@@ -26,12 +26,12 @@
 
 | 질문 | 선택지 | 기본값 |
 |---|---|---|
-| 터미널 폰트 | SF Mono Ligature, Cascadia Code, IBM Plex Mono, SF Mono | SF Mono Ligature |
-| 언어 | Node, Python, Bun, Java, Rust | Node, Python |
-| VS Code | 설치, 설치 안 함 | 설치 안 함 |
-| AI 에이전트 | Claude Code, Codex | 없음 |
-| MCP 서버 | Chrome DevTools, Safari | 없음 |
-| 앱 | OrbStack, UI 폰트, Notion, Figma, LaunchOS, wBlock | 없음 |
+| 터미널 폰트 | [SF Mono Ligature](https://github.com/AndyH0ng/liga-sf-mono), [Cascadia Code](https://github.com/microsoft/cascadia-code), [IBM Plex Mono](https://github.com/IBM/plex), [SF Mono](https://developer.apple.com/fonts/) | SF Mono Ligature |
+| 언어 | [Node](https://nodejs.org/), [Python](https://www.python.org/), [Bun](https://bun.sh/), [Java](https://adoptium.net/), [Rust](https://www.rust-lang.org/) | Node, Python |
+| [VS Code](https://code.visualstudio.com/) | 설치, 설치 안 함 | 설치 안 함 |
+| AI 에이전트 | [Claude Code](https://claude.com/product/claude-code), [Codex](https://github.com/openai/codex) | 없음 |
+| MCP 서버 | [Chrome DevTools](https://github.com/ChromeDevTools/chrome-devtools-mcp), Safari | 없음 |
+| 앱 | [OrbStack](https://orbstack.dev/), UI 폰트 [SF Pro](https://developer.apple.com/fonts/)와 [SUIT](https://sun.fo/suit), [Notion](https://www.notion.com/), [Figma](https://www.figma.com/), [LaunchOS](https://launchosapp.com/), [wBlock](https://skula.me/project/wblock/) | 없음 |
 | macOS 설정 | 기본 설정, Caps Lock 한영 전환 | 없음 |
 | Git 사용자 | 이름, 이메일 | 현재 git 설정 |
 
@@ -51,11 +51,11 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --promptDefaults AndyH0ng/d
 
 | 영역 | 설치하고 설정하는 것 |
 |---|---|
-| 셸 | zsh, antidote 플러그인, starship 프롬프트, zsh-patina 문법 강조, atuin 히스토리, zoxide |
-| 터미널 | Ghostty, 고른 폰트와 Pretendard 한글 폰트, tinty로 맞춘 base16-snazzy 테마 |
-| CLI 도구 | eza, bat, fd, ugrep, fzf, jq, xh, lazygit, gh |
-| Git | delta로 보는 diff, mergiraf 구조 병합, 서명 키가 있는 Mac에서만 SSH 커밋 서명 |
-| 언어 | `mise.lock`에 고정한 버전으로 고른 언어 설치, Python을 고르면 uv와 ruff도 설치 |
+| 셸 | [zsh](https://www.zsh.org/), [antidote](https://antidote.sh/) 플러그인, [starship](https://starship.rs/) 프롬프트, [zsh-patina](https://github.com/michel-kraemer/zsh-patina) 문법 강조, [atuin](https://atuin.sh/) 히스토리, [zoxide](https://github.com/ajeetdsouza/zoxide) |
+| 터미널 | [Ghostty](https://ghostty.org/), 고른 폰트와 [Pretendard](https://github.com/orioncactus/pretendard) 한글 폰트, [tinty](https://github.com/tinted-theming/tinty)로 맞춘 [base16-snazzy](https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/snazzy.yaml) 테마 |
+| CLI 도구 | [eza](https://eza.rocks), [bat](https://github.com/sharkdp/bat), [fd](https://github.com/sharkdp/fd), [ugrep](https://ugrep.com/), [fzf](https://junegunn.github.io/fzf/), [jq](https://jqlang.github.io/jq/), [xh](https://github.com/ducaale/xh), [lazygit](https://github.com/jesseduffield/lazygit), [gh](https://cli.github.com/) |
+| Git | [delta](https://dandavison.github.io/delta/)로 보는 diff, [mergiraf](https://mergiraf.org) 구조 병합, 서명 키가 있는 Mac에서만 SSH 커밋 서명 |
+| 언어 | [mise](https://mise.jdx.dev/)로 `mise.lock`에 고정한 버전의 고른 언어 설치, Python을 고르면 [uv](https://docs.astral.sh/uv/)와 [ruff](https://docs.astral.sh/ruff/)도 설치 |
 | AI 에이전트 | Claude Code와 Codex 공통 설정, 상태 표시줄, 고른 MCP 서버 등록 |
 | 개인정보 | Homebrew, gh와 여러 CLI 도구의 사용 통계 전송 끄기 |
 | macOS | 키 반복 속도, 자동 고침 끄기, Finder 경로 막대, `.DS_Store` 만들지 않기 |
