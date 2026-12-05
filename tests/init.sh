@@ -108,14 +108,21 @@ check requires "codex turns on python and chrome-devtools turns on bun" '
   ($data.languages | sort) == ["bun", "node", "python"]'
 
 # The sleep guard needs both an agent and macos.lid-awake.
-for answers in 'agents = ["claude"]|no' 'agents = ["claude"]
-macos = ["lid-awake"]|yes' 'macos = ["lid-awake"]|no'; do
+# Both keys are set, as chezmoi init always stores every answer.
+for answers in 'agents = ["claude"]
+macos = []|no' 'agents = ["claude"]
+macos = ["lid-awake"]|yes' 'agents = []
+macos = ["lid-awake"]|no'; do
   want=${answers##*|}
   mkdir -p "$tmp/guard/.config/chezmoi"
   printf '[data]\n%s\n' "${answers%|*}" >"$tmp/guard/.config/chezmoi/chezmoi.toml"
   got=no
-  HOME="$tmp/guard" XDG_CONFIG_HOME="$tmp/guard/.config" chezmoi execute-template --source "$src" \
-    <"$src/run_after_agent-sleep-guard.sh.tmpl" | grep -q 'launchctl bootstrap' && got=yes
+  if ! HOME="$tmp/guard" XDG_CONFIG_HOME="$tmp/guard/.config" chezmoi execute-template --source "$src" \
+    <"$src/run_after_agent-sleep-guard.sh.tmpl" >"$tmp/guard/rendered.sh"; then
+    got=render-error
+  elif grep -q 'launchctl bootstrap' "$tmp/guard/rendered.sh"; then
+    got=yes
+  fi
   if [ "$got" = "$want" ]; then
     echo "ok   guard: installs=$want with $(echo "${answers%|*}" | tr '\n' ' ')"
   else
