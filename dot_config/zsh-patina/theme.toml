@@ -1,0 +1,9 @@
+# ANSI names, not hex, so they follow tinty's palette
+"dynamic.callable" = "green"
+"dynamic.callable.alias" = "green"
+"dynamic.callable.builtin" = "green"
+"dynamic.callable.command" = "green"
+"dynamic.callable.function" = "green"
+
+[metadata]
+extends = "patina"
