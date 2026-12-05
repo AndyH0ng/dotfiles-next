@@ -48,7 +48,10 @@ for p in "$@"; do
       print -u2 "rm: $p: is a directory"; rc=1; continue
     fi
   fi
-  abs=${p:a}
+  # Resolve symlinks in the parent only, so a link inside /tmp that points
+  # elsewhere goes to the Trash, and a final symlink is removed itself.
+  q=${p%/}
+  abs=${q:h:A}/${q:t}
   in_tmp=0
   for t in $tmp; do [[ $abs == $t/* ]] && in_tmp=1; done
   if (( in_tmp )); then

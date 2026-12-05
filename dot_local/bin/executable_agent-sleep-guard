@@ -7,7 +7,7 @@
 set -uo pipefail
 
 working() {
-  local pid ppid
+  local pid ppid comm
   # Codex uses a native IOPM assertion, not necessarily a caffeinate subprocess.
   pmset -g assertions | awk '
     /pid [0-9]+\(codex\):/ && /PreventUserIdleSystemSleep/ { found=1 }
@@ -15,8 +15,13 @@ working() {
   ' && return 0
   for pid in $(pgrep -x caffeinate); do
     ppid=$(ps -o ppid= -p "$pid" | tr -d ' ')
-    case "$(basename "$(ps -o comm= -p "$ppid")")" in
+    comm=$(ps -o comm= -p "$ppid")
+    case "$(basename "$comm")" in
       claude|codex) return 0 ;;
+    esac
+    # The native installer runs a binary named after its version.
+    case $comm in
+      */claude/versions/*) return 0 ;;
     esac
   done
   return 1
@@ -43,7 +48,9 @@ set_sleep() {
     && echo "$(date '+%F %T') disablesleep=$want: $2"
 }
 
-working && echo "$now" >"$state/last-working"
+if working; then
+  echo "$now" >"$state/last-working" || exit 1
+fi
 last=$(cat "$state/last-working" 2>/dev/null || echo 0)
 batt=$(pmset -g batt)
 pct=$(printf '%s' "$batt" | grep -o '[0-9]*%' | tr -d %)

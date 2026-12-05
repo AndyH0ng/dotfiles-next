@@ -23,7 +23,7 @@ blue=$(rgb {{ $p.base0D }})
 magenta=$(rgb {{ $p.base0E }})
 red=$(rgb {{ $p.base08 }})
 muted=$(rgb {{ $p.base03 }})
-reset='\033[0m'
+reset=$(printf '\033[0m')
 
 BAR_WIDTH=10
 
@@ -79,7 +79,7 @@ if [ -n "$seven_d" ]; then
 fi
 
 if [ -n "$line2" ]; then
-  printf "%b\n%b\n" "$line1" "$line2"
+  printf '%s\n%s\n' "$line1" "$line2"
 else
-  printf "%b\n" "$line1"
+  printf '%s\n' "$line1"
 fi

@@ -74,6 +74,8 @@ if [ -e "$sudoers" ] || [ -e "$daemon" ]; then
   if [ ! -t 0 ]; then
     echo "agent-sleep-guard: skipped root cleanup (needs sudo; rerun chezmoi apply in a terminal)" >&2
   else
+    # Keep the recovery files until sleep is restored, so the next apply retries.
+    sudo /usr/bin/pmset -a disablesleep 0
     sudo rm -f "$sudoers" "$daemon"
   fi
 fi

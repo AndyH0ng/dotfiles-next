@@ -88,6 +88,13 @@ enabled = true # previously enabled
         self.assertTrue(server["enabled"])
         self.assertNotIn("name", server)
 
+    def test_http_server_with_the_same_name_is_kept(self):
+        local = '[mcp_servers.chrome-devtools]\nurl = "https://example.invalid"\n'
+        server = tomlkit.parse(render(local, settings()))["mcp_servers"][
+            "chrome-devtools"
+        ]
+        self.assertEqual(dict(server), {"url": "https://example.invalid"})
+
     def test_invalid_config_fails_instead_of_replacing_it(self):
         with self.assertRaises(tomlkit.exceptions.ParseError):
             render("[broken", settings())
