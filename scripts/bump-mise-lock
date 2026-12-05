@@ -7,12 +7,12 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 mkdir -p "$tmp/.config/chezmoi"
-HOME="$tmp" chezmoi execute-template --source "$src" '[data]
+HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" chezmoi execute-template --source "$src" '[data]
 {{- range (include ".chezmoidata/choices.toml" | fromToml).questions }}{{ if eq .key "languages" }}
 languages = {{ .options | toJson }}
 {{- end }}{{ end }}' \
   >"$tmp/.config/chezmoi/chezmoi.toml"
-HOME="$tmp" chezmoi execute-template --source "$src" <"$src/dot_config/mise/config.toml.tmpl" >"$tmp/mise.toml"
+HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" chezmoi execute-template --source "$src" <"$src/dot_config/mise/config.toml.tmpl" >"$tmp/mise.toml"
 
 : >"$tmp/empty.toml"
 cd "$tmp"
