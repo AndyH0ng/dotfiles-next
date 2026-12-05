@@ -153,6 +153,93 @@ class ClaudeSettingsTests(unittest.TestCase):
         self.assertEqual(self.merge(""), DATA["claude"]["settings"])
 
 
+class McpRegistrationTests(unittest.TestCase):
+    """Runs the rendered register-mcp script against a fake claude."""
+
+    CHROME = DATA["mcp_servers"]["chrome-devtools"]
+
+    def run_script(self, agents, mcp, servers):
+        with tempfile.TemporaryDirectory(prefix="dotfiles-mcp-") as temp:
+            temp = Path(temp)
+            config = temp / "chezmoi.toml"
+            config.write_text(
+                f"[data]\nagents = {json.dumps(agents)}\nmcp = {json.dumps(mcp)}\n"
+            )
+            script = subprocess.check_output(
+                [
+                    "chezmoi",
+                    "execute-template",
+                    "--source",
+                    str(ROOT),
+                    "--config",
+                    str(config),
+                ],
+                input=(ROOT / "run_onchange_before_register-mcp.sh.tmpl").read_text(),
+                text=True,
+                env={**os.environ, "HOME": str(temp)},
+            )
+            (temp / ".claude.json").write_text(json.dumps({"mcpServers": servers}))
+            bin_dir = temp / "bin"
+            bin_dir.mkdir()
+            fake = bin_dir / "claude"
+            fake.write_text('#!/bin/sh\necho "$*" >>"$HOME/calls"\n')
+            fake.chmod(0o755)
+            subprocess.run(
+                ["bash", "-c", script],
+                check=True,
+                env={
+                    **os.environ,
+                    "HOME": str(temp),
+                    "PATH": f"{bin_dir}:{os.environ['PATH']}",
+                },
+            )
+            calls = temp / "calls"
+            return calls.read_text().splitlines() if calls.exists() else []
+
+    def registered(self, server, **change):
+        return {
+            "type": "stdio",
+            "command": server["command"],
+            "args": server["args"],
+            "env": {},
+            **change,
+        }
+
+    def test_unpicked_server_this_repo_registered_is_removed(self):
+        calls = self.run_script(
+            ["claude"], ["safari"], {"chrome-devtools": self.registered(self.CHROME)}
+        )
+        self.assertIn("mcp remove chrome-devtools -s user", calls)
+        self.assertIn(
+            "mcp add safari-mcp -s user -- /usr/bin/safaridriver --mcp", calls
+        )
+
+    def test_personal_server_with_the_same_name_is_kept(self):
+        personal = self.registered(self.CHROME, args=["personal-server"])
+        calls = self.run_script(["claude"], ["safari"], {"chrome-devtools": personal})
+        self.assertNotIn("mcp remove chrome-devtools -s user", calls)
+
+    def test_personal_env_keeps_the_server(self):
+        personal = self.registered(self.CHROME, env={"TOKEN_FILE": "/private/token"})
+        calls = self.run_script(["claude"], ["safari"], {"chrome-devtools": personal})
+        self.assertNotIn("mcp remove chrome-devtools -s user", calls)
+
+    def test_dropping_claude_removes_every_server_this_repo_registered(self):
+        safari = DATA["mcp_servers"]["safari"]
+        servers = {
+            "chrome-devtools": self.registered(self.CHROME),
+            "safari-mcp": self.registered(safari),
+        }
+        calls = self.run_script([], [], servers)
+        self.assertEqual(
+            sorted(calls),
+            ["mcp remove chrome-devtools -s user", "mcp remove safari-mcp -s user"],
+        )
+
+    def test_nothing_registered_means_nothing_removed(self):
+        self.assertEqual(self.run_script(["claude"], [], {}), [])
+
+
 class SleepGuardTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="dotfiles-agents-")

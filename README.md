@@ -36,6 +36,7 @@
 | Git 사용자 | 이름, 이메일 | 현재 git 설정 |
 
 - MCP 서버는 AI 에이전트를 하나 이상 골랐을 때만 물어봐요.
+- 덮개를 닫아도 에이전트 작업 계속은 AI 에이전트를 하나 이상 골랐을 때만 설치해요.
 - Codex를 고르면 Python도 설치해요. Codex 설정을 합치는 스크립트가 uv로 돌아가기 때문이에요.
 - Chrome DevTools MCP를 고르면 Bun과 Chrome Canary도 설치해요.
 
@@ -66,7 +67,12 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --promptDefaults AndyH0ng/d
 
 - 에이전트 셸의 `rm`은 파일을 휴지통으로 옮겨요. 임시 폴더 안의 파일만 바로 지워요.
 - Claude Code 권한 설정에서 `git push --force`를 막아요.
-- 에이전트가 작업하는 동안에는 덮개를 닫아도 Mac이 잠들지 않아요. 전원에 연결하지 않은 채 배터리가 30% 아래로 떨어지면 다시 잠들 수 있게 풀어요.
+
+### 덮개를 닫아도 에이전트 작업 계속
+
+에이전트가 작업하는 동안에는 덮개를 닫아도 Mac이 잠들지 않아요. 전원에 연결하지 않은 채 배터리가 30% 아래로 떨어지면 다시 잠들 수 있게 풀어요.
+
+시스템 설정을 바꾸기 때문에 처음 적용할 때 sudo 암호를 물어요. `pmset disablesleep`을 바꿀 수 있는 sudoers 규칙과, 부팅할 때 이 값을 0으로 되돌리는 LaunchDaemon을 설치해요. 직접 `pmset disablesleep`을 켜 두고 쓴다면 이 옵션을 고르지 마세요. 작업이 끝나면 가드가 값을 0으로 되돌려요.
 
 ### Caps Lock 한영 전환
 
