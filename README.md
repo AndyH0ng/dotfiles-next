@@ -25,7 +25,7 @@ feat(ghostty): 폰트 선택지 추가
 커밋하기 전에 저장소의 git hook을 켜세요. 커밋 메시지 형식, 비밀값 유출, 스크립트 문법과 init 선택지를 검사해요. CI도 같은 검사를 실행해요.
 
 ```sh
-brew install gitleaks shellcheck actionlint zizmor chezmoi jq
+brew install gitleaks shellcheck actionlint zizmor chezmoi jq mise
 git config core.hooksPath .githooks
 ```
 
