@@ -8,7 +8,12 @@
 #           otherwise the answer is empty. Point only at earlier questions.
 # requires  turning an option on also turns these "<key>.<option>" answers on.
 #           Point only at multi questions. Requirements don't chain.
-# Prompts are shown as is: no commas, since --promptMultichoice splits on them.
+# labels    what the prompt shows for an option; the answer stores the option.
+#           An option without a label is shown as is.
+#
+# No commas or slashes in prompts or labels: --promptMultichoice splits pairs
+# on commas and answers on slashes. A choice is asked as a checklist that takes
+# one option, or none for the default.
 
 [[questions]]
 key = "font"
@@ -16,13 +21,24 @@ type = "choice"
 prompt = "Terminal font"
 options = ["sf-mono-ligature", "cascadia-code", "ibm-plex-mono", "sf-mono"]
 default = "sf-mono-ligature"
+[questions.labels]
+sf-mono-ligature = "SF Mono Ligature"
+cascadia-code = "Cascadia Code"
+ibm-plex-mono = "IBM Plex Mono"
+sf-mono = "SF Mono"
 
 [[questions]]
 key = "languages"
 type = "multi"
-prompt = "Languages to install with mise"
+prompt = "Languages"
 options = ["node", "python", "bun", "java", "rust"]
 default = ["node", "python"]
+[questions.labels]
+node = "Node.js"
+python = "Python with uv"
+bun = "Bun"
+java = "Java 21"
+rust = "Rust"
 
 [[questions]]
 key = "vscode"
@@ -36,6 +52,9 @@ type = "multi"
 prompt = "AI coding agents"
 options = ["claude", "codex"]
 default = []
+[questions.labels]
+claude = "Claude Code"
+codex = "Codex"
 
 # codex merges its settings with a uv script
 [questions.requires]
@@ -48,6 +67,9 @@ prompt = "MCP servers for the agents"
 options = ["chrome-devtools", "safari"]
 default = []
 when = ["agents.claude", "agents.codex"]
+[questions.labels]
+chrome-devtools = "Chrome DevTools with Chrome Canary"
+safari = "Safari"
 
 # chrome-devtools runs with bunx
 [questions.requires]
@@ -59,6 +81,13 @@ type = "multi"
 prompt = "Apps"
 options = ["orbstack", "ui-fonts", "notion", "figma", "launchos", "wblock"]
 default = []
+[questions.labels]
+orbstack = "OrbStack"
+ui-fonts = "UI fonts SF Pro and SUIT"
+notion = "Notion"
+figma = "Figma"
+launchos = "LaunchOS"
+wblock = "wBlock"
 
 [[questions]]
 key = "macos"
@@ -66,3 +95,6 @@ type = "multi"
 prompt = "macOS tweaks"
 options = ["defaults", "capslock-hangul"]
 default = []
+[questions.labels]
+defaults = "Key repeat and Finder defaults"
+capslock-hangul = "Caps Lock switches input source"

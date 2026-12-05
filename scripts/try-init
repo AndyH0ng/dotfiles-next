@@ -1,0 +1,11 @@
+#!/bin/sh
+# Asks the init questions from this working tree in a throwaway home and
+# prints the answers chezmoi would store. Nothing is installed or applied.
+# Extra arguments go to chezmoi init, e.g. --promptDefaults.
+set -eu
+src=$(git rev-parse --show-toplevel)
+home=$(mktemp -d) || exit 1
+trap 'rm -rf "$home"' EXIT
+HOME="$home" XDG_CONFIG_HOME="$home/.config" chezmoi init --source "$src" "$@"
+echo
+sed -n '/^\[data\]/,$p' "$home/.config/chezmoi/chezmoi.toml"

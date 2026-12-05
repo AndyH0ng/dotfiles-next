@@ -1,6 +1,7 @@
 {{- /* .chezmoidata isn't loaded yet at init, so read the questions directly */}}
 {{- $questions := (include ".chezmoidata/choices.toml" | fromToml).questions }}
 {{- $answers := dict }}
+{{- $labelOf := dict }}
 
 {{- range $questions }}
 {{-   $ask := true }}
@@ -13,14 +14,72 @@
 {{-       end }}
 {{-     end }}
 {{-   end }}
+{{- /* Prompts show labels and answers store options. A stored answer is
+         also the default when `chezmoi init --prompt` asks again. */}}
+{{-   $q := . }}
+{{-   $labels := index . "labels" | default dict }}
+{{-   $shown := list }}
+{{-   $toOption := dict }}
+{{-   $default := .default }}
+{{-   if hasKey $ .key }}
+{{-     $default = index $ .key }}
+{{-   end }}
+{{-   if and (eq .type "choice") (not (has $default .options)) }}
+{{-     $default = .default }}
+{{-   end }}
+{{-   range (index . "options" | default list) }}
+{{-     $label := index $labels . | default . }}
+{{-     $_ := set $labelOf (printf "%s.%s" $q.key .) $label }}
+{{-     $_ := set $toOption $label . }}
+{{- /* a choice shows a checklist, so mark what an empty answer picks */}}
+{{-     if and (eq $q.type "choice") (eq . $default) }}
+{{-       $label = printf "%s · default" $label }}
+{{-     end }}
+{{-     $shown = append $shown $label }}
+{{-     $_ := set $toOption $label . }}
+{{-     $_ := set $toOption . . }}
+{{-   end }}
 {{-   if not $ask }}
 {{-     $_ := set $answers .key list }}
 {{-   else if eq .type "choice" }}
-{{-     $_ := set $answers .key (promptChoiceOnce $ .key .prompt .options .default) }}
+{{- /* chezmoi's single choice is a text field, so ask with the checklist
+           and repeat until at most one is picked */}}
+{{-     $answer := "" }}
+{{-     if and (hasKey $ .key) (not (has "--prompt" $.chezmoi.args)) }}
+{{-       $answer = $default }}
+{{-     end }}
+{{-     range until 10 }}
+{{-       if not $answer }}
+{{-         $picked := without (promptMultichoice $q.prompt $shown list) "" }}
+{{-         if gt (len $picked) 1 }}
+{{-           warnf "pick only one" }}
+{{-         else if $picked }}
+{{-           $answer = index $toOption (first $picked) }}
+{{-         else }}
+{{-           $answer = $default }}
+{{-         end }}
+{{-       end }}
+{{-     end }}
+{{-     if not $answer }}
+{{-       fail (printf "%s: pick one option" .key) }}
+{{-     end }}
+{{-     $_ := set $answers .key $answer }}
 {{-   else if eq .type "multi" }}
-{{-     $_ := set $answers .key (without (promptMultichoiceOnce $ .key .prompt .options .default) "") }}
+{{-     $picked := list }}
+{{-     range $default }}
+{{-       if has . $q.options }}
+{{-         $picked = append $picked (index $labels . | default .) }}
+{{-       end }}
+{{-     end }}
+{{-     $answer := list }}
+{{-     range (promptMultichoiceOnce $ .key .prompt $shown $picked) }}
+{{-       if hasKey $toOption . }}
+{{-         $answer = append $answer (index $toOption .) }}
+{{-       end }}
+{{-     end }}
+{{-     $_ := set $answers .key $answer }}
 {{-   else if eq .type "bool" }}
-{{-     $_ := set $answers .key (promptBoolOnce $ .key .prompt .default) }}
+{{-     $_ := set $answers .key (promptBoolOnce $ .key .prompt $default) }}
 {{-   else }}
 {{-     fail (printf "choices.toml: %s has unknown type %q" .key .type) }}
 {{-   end }}
@@ -35,7 +94,7 @@
 {{-         $target := index $ref 0 }}
 {{-         $want := index $ref 1 }}
 {{-         if not (has $want (index $answers $target)) }}
-{{-           warnf "%s.%s needs %s.%s, turning it on" $key $option $target $want }}
+{{-           warnf "%s needs %s, turning it on" (index $labelOf (printf "%s.%s" $key $option)) (index $labelOf .) }}
 {{-           $_ := set $answers $target (append (index $answers $target) $want) }}
 {{-         end }}
 {{-       end }}
@@ -43,8 +102,11 @@
 {{-   end }}
 {{- end }}
 
-{{- $gitName := promptStringOnce . "git.name" "Git user name" (output "git" "config" "--global" "--includes" "--get" "--default" "" "user.name" | trim) }}
-{{- $gitEmail := promptStringOnce . "git.email" "Git user email" (output "git" "config" "--global" "--includes" "--get" "--default" "" "user.email" | trim) }}
+{{- $git := index . "git" | default dict }}
+{{- $gitName := index $git "name" | default (output "git" "config" "--global" "--includes" "--get" "--default" "" "user.name" | trim) }}
+{{- $gitEmail := index $git "email" | default (output "git" "config" "--global" "--includes" "--get" "--default" "" "user.email" | trim) }}
+{{- $gitName = promptStringOnce . "git.name" "Git name" $gitName }}
+{{- $gitEmail = promptStringOnce . "git.email" "Git email" $gitEmail }}
 sourceDir = {{ .chezmoi.sourceDir | quote }}
 mode = "symlink"
 
