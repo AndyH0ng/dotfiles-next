@@ -1,0 +1,18 @@
+#!/bin/bash
+# Installs the picked languages at the versions in mise.lock, then the uv tools.
+# After files are written, so ~/.config/mise is in place.
+# mise.lock hash: {{ include "dot_config/mise/mise.lock" | sha256sum }}
+set -euo pipefail
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# --locked installs exactly what mise.lock pins and never resolves "latest" again.
+{{- if .languages }}
+cd "$HOME"
+mise install --yes --locked
+mise reshim
+{{- end }}
+{{- if has "python" .languages }}
+{{-   range .uv_tools }}
+uv tool install {{ if hasKey . "python" }}--python {{ .python | quote }} {{ end }}{{ .requirement | quote }}
+{{-   end }}
+{{- end }}
