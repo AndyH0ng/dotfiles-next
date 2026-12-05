@@ -27,7 +27,7 @@ check gitconfig "$src/dot_gitconfig"
 
 for identity in "A Person" ""; do
   printf '[data.git]\nname = "%s"\nemail = ""\n' "$identity" >"$tmp/.config/chezmoi/chezmoi.toml"
-  HOME="$tmp" chezmoi execute-template --source "$src" <"$src/dot_config/git/local.tmpl" >"$tmp/local" || status=1
+  HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" chezmoi execute-template --source "$src" <"$src/dot_config/git/local.tmpl" >"$tmp/local" || status=1
   check "local with name '$identity'" "$tmp/local" "$identity"
 done
 exit "$status"
