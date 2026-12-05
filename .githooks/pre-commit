@@ -1,6 +1,9 @@
 #!/bin/sh
-if ! command -v gitleaks >/dev/null 2>&1; then
-  echo "pre-commit: gitleaks is not installed. Run 'brew install gitleaks'." >&2
-  exit 1
-fi
+for tool in gitleaks shellcheck actionlint zizmor chezmoi jq; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "pre-commit: $tool is not installed. Run 'brew install gitleaks shellcheck actionlint zizmor chezmoi jq'." >&2
+    exit 1
+  fi
+done
+"$(dirname "$0")/lint" || exit 1
 exec gitleaks git --pre-commit --staged --no-banner --redact

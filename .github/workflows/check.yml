@@ -1,0 +1,25 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install tools
+        run: brew install gitleaks shellcheck actionlint zizmor chezmoi
+      - name: Lint and init tests
+        run: .githooks/lint
+      - name: Secret scan over the whole history
+        run: gitleaks git --no-banner --redact
