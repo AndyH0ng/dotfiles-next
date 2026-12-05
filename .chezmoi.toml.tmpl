@@ -1,0 +1,58 @@
+{{- /* .chezmoidata isn't loaded yet at init, so read the questions directly */}}
+{{- $questions := (include ".chezmoidata/choices.toml" | fromToml).questions }}
+{{- $answers := dict }}
+
+{{- range $questions }}
+{{-   $ask := true }}
+{{-   if hasKey . "when" }}
+{{-     $ask = false }}
+{{-     range .when }}
+{{-       $ref := splitList "." . }}
+{{-       if has (index $ref 1) (index $answers (index $ref 0)) }}
+{{-         $ask = true }}
+{{-       end }}
+{{-     end }}
+{{-   end }}
+{{-   if not $ask }}
+{{-     $_ := set $answers .key list }}
+{{-   else if eq .type "choice" }}
+{{-     $_ := set $answers .key (promptChoiceOnce $ .key .prompt .options .default) }}
+{{-   else if eq .type "multi" }}
+{{-     $_ := set $answers .key (without (promptMultichoiceOnce $ .key .prompt .options .default) "") }}
+{{-   else if eq .type "bool" }}
+{{-     $_ := set $answers .key (promptBoolOnce $ .key .prompt .default) }}
+{{-   else }}
+{{-     fail (printf "choices.toml: %s has unknown type %q" .key .type) }}
+{{-   end }}
+{{- end }}
+
+{{- range $questions }}
+{{-   $key := .key }}
+{{-   range $option, $needs := (index . "requires" | default dict) }}
+{{-     if has $option (index $answers $key) }}
+{{-       range $needs }}
+{{-         $ref := splitList "." . }}
+{{-         $target := index $ref 0 }}
+{{-         $want := index $ref 1 }}
+{{-         if not (has $want (index $answers $target)) }}
+{{-           warnf "%s.%s needs %s.%s, turning it on" $key $option $target $want }}
+{{-           $_ := set $answers $target (append (index $answers $target) $want) }}
+{{-         end }}
+{{-       end }}
+{{-     end }}
+{{-   end }}
+{{- end }}
+
+{{- $gitName := promptStringOnce . "git.name" "Git user name" (output "git" "config" "--global" "--includes" "--get" "--default" "" "user.name" | trim) }}
+{{- $gitEmail := promptStringOnce . "git.email" "Git user email" (output "git" "config" "--global" "--includes" "--get" "--default" "" "user.email" | trim) }}
+sourceDir = {{ .chezmoi.sourceDir | quote }}
+mode = "symlink"
+
+[data]
+{{- range $questions }}
+{{ .key }} = {{ index $answers .key | toJson }}
+{{- end }}
+
+[data.git]
+name = {{ $gitName | quote }}
+email = {{ $gitEmail | quote }}

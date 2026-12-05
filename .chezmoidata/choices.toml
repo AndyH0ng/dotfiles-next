@@ -1,0 +1,68 @@
+# Questions `chezmoi init` asks once, in this order. .chezmoi.toml.tmpl reads this
+# file and stores each answer as [data].<key>; templates read it the same way:
+#   choice  one option, a string            {{ if eq .font "cascadia-code" }}
+#   multi   any options, a list of strings  {{ if has "python" .languages }}
+#   bool    yes or no                       {{ if .vscode }}
+#
+# when      multi only. Ask only if one of these "<key>.<option>" answers is on,
+#           otherwise the answer is empty. Point only at earlier questions.
+# requires  turning an option on also turns these "<key>.<option>" answers on.
+#           Point only at multi questions. Requirements don't chain.
+# Prompts are shown as is: no commas, since --promptMultichoice splits on them.
+
+[[questions]]
+key = "font"
+type = "choice"
+prompt = "Terminal font"
+options = ["sf-mono-ligature", "cascadia-code", "ibm-plex-mono", "sf-mono"]
+default = "sf-mono-ligature"
+
+[[questions]]
+key = "languages"
+type = "multi"
+prompt = "Languages to install with mise"
+options = ["node", "python", "bun", "java", "rust"]
+default = ["node", "python"]
+
+[[questions]]
+key = "vscode"
+type = "bool"
+prompt = "Install VS Code"
+default = false
+
+[[questions]]
+key = "agents"
+type = "multi"
+prompt = "AI coding agents"
+options = ["claude", "codex"]
+default = []
+
+# codex merges its settings with a uv script
+[questions.requires]
+codex = ["languages.python"]
+
+[[questions]]
+key = "mcp"
+type = "multi"
+prompt = "MCP servers for the agents"
+options = ["chrome-devtools", "safari"]
+default = []
+when = ["agents.claude", "agents.codex"]
+
+# chrome-devtools runs with bunx
+[questions.requires]
+chrome-devtools = ["languages.bun"]
+
+[[questions]]
+key = "apps"
+type = "multi"
+prompt = "Apps"
+options = ["orbstack", "ui-fonts", "notion", "figma", "launchos", "wblock"]
+default = []
+
+[[questions]]
+key = "macos"
+type = "multi"
+prompt = "macOS tweaks"
+options = ["defaults", "capslock-hangul"]
+default = []
