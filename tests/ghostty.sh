@@ -3,7 +3,7 @@
 # answer has a family in .chezmoidata/fonts.toml. Needs chezmoi.
 set -u
 src=$(git rev-parse --show-toplevel)
-tmp=$(mktemp -d)
+tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/.config/chezmoi"
 status=0
