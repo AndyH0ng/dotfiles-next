@@ -48,10 +48,13 @@ set_sleep() {
     && echo "$(date '+%F %T') disablesleep=$want: $2"
 }
 
+# A failed write must not skip the battery check below.
 if working; then
-  echo "$now" >"$state/last-working" || exit 1
+  last=$now
+  echo "$now" >"$state/last-working" || echo "cannot write $state/last-working" >&2
+else
+  last=$(cat "$state/last-working" 2>/dev/null || echo 0)
 fi
-last=$(cat "$state/last-working" 2>/dev/null || echo 0)
 batt=$(pmset -g batt)
 pct=$(printf '%s' "$batt" | grep -o '[0-9]*%' | tr -d %)
 

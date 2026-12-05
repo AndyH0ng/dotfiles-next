@@ -50,7 +50,11 @@ for p in "$@"; do
   fi
   # Resolve symlinks in the parent only, so a link inside /tmp that points
   # elsewhere goes to the Trash, and a final symlink is removed itself.
-  q=${p%/}
+  q=$p
+  while [[ $q == */ && $q != / ]]; do q=${q%/}; done
+  if [[ $q == / ]]; then
+    print -u2 'rm: "/" may not be removed'; rc=1; continue
+  fi
   abs=${q:h:A}/${q:t}
   in_tmp=0
   for t in $tmp; do [[ $abs == $t/* ]] && in_tmp=1; done
