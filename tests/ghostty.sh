@@ -11,7 +11,7 @@ status=0
 fonts=$(HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" chezmoi execute-template --source "$src" \
   '{{ range (include ".chezmoidata/choices.toml" | fromToml).questions }}{{ if eq .key "font" }}{{ .options | join " " }}{{ end }}{{ end }}') || exit 1
 for font in $fonts; do
-  printf '[data]\nfont = "%s"\n' "$font" >"$tmp/.config/chezmoi/chezmoi.toml"
+  printf '[data]\nfont = "%s"\n' "$font" >"$tmp/.config/chezmoi/chezmoi.toml" || exit 1
   if config=$(HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" chezmoi execute-template --source "$src" <"$src/dot_config/ghostty/config.tmpl" 2>&1) &&
     family=$(printf '%s\n' "$config" | sed -n 's/^font-family = //p' | head -n 1) && [ -n "$family" ]; then
     echo "ok   ghostty: $font uses $family"
