@@ -1,18 +1,84 @@
 # dotfiles
 
-macOS 개발 환경을 chezmoi 하나로 설치하고 맞추는 저장소예요. 처음 설치할 때 폰트, 언어, 에디터, AI 에이전트를 고를 수 있어서 필요한 것만 설치할 수 있어요. 셸은 zsh, 터미널은 Ghostty로 고정이에요.
+명령 한 줄로 새 Mac에 개발 환경을 갖출 수 있어요. 설치할 때 폰트, 언어, AI 에이전트 같은 선택지를 고르면 고른 것만 설치하고 설정해요. 셸은 zsh, 터미널은 Ghostty예요.
 
-> [!NOTE]
-> 기존 저장소의 설정을 영역별 PR로 옮기는 중이에요. 아직 설치할 수 있는 상태가 아니에요.
+> [!IMPORTANT]
+> Apple Silicon Mac만 지원해요. Homebrew가 `/opt/homebrew`에 있다고 가정하기 때문이에요.
 
-## 선택지
+## 시작하기
+
+1. Xcode Command Line Tools를 설치하세요. 저장소를 받을 때 git이 필요해요.
+
+   ```sh
+   xcode-select --install
+   ```
+
+2. chezmoi로 저장소를 받고 적용하세요. Homebrew가 없으면 이 단계에서 함께 설치해요.
+
+   ```sh
+   sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply AndyH0ng/dotfiles-next
+   ```
+
+3. 설치 질문에 답하세요. 답은 처음 한 번만 물어보고 이 Mac에 저장해요.
+4. 설치가 끝나면 Ghostty를 여세요. 프롬프트와 폰트, 테마가 바로 적용돼 있어요.
+
+## 설치 질문
 
 | 질문 | 선택지 | 기본값 |
 |---|---|---|
 | 터미널 폰트 | SF Mono Ligature, Cascadia Code, IBM Plex Mono, SF Mono | SF Mono Ligature |
 | 언어 | Node, Python, Bun, Java, Rust | Node, Python |
-| 에디터 | VS Code 설치 여부 | 설치 안 함 |
-| AI 에이전트 | Claude Code, Codex | 설치 안 함 |
+| VS Code | 설치, 설치 안 함 | 설치 안 함 |
+| AI 에이전트 | Claude Code, Codex | 없음 |
+| MCP 서버 | Chrome DevTools, Safari | 없음 |
+| 앱 | OrbStack, UI 폰트, Notion, Figma, LaunchOS, wBlock | 없음 |
+| macOS 설정 | 기본 설정, Caps Lock 한영 전환 | 없음 |
+| Git 사용자 | 이름, 이메일 | 현재 git 설정 |
+
+- MCP 서버는 AI 에이전트를 하나 이상 골랐을 때만 물어봐요.
+- Codex를 고르면 Python도 설치해요. Codex 설정을 합치는 스크립트가 uv로 돌아가기 때문이에요.
+- Chrome DevTools MCP를 고르면 Bun과 Chrome Canary도 설치해요.
+
+## 구성
+
+| 영역 | 설치하고 설정하는 것 |
+|---|---|
+| 셸 | zsh, antidote 플러그인, starship 프롬프트, zsh-patina 문법 강조, atuin 히스토리, zoxide |
+| 터미널 | Ghostty, 고른 폰트와 Pretendard 한글 폰트, tinty로 맞춘 base16-snazzy 테마 |
+| CLI 도구 | eza, bat, fd, ugrep, fzf, jq, xh, lazygit, gh |
+| Git | delta로 보는 diff, mergiraf 구조 병합, 서명 키가 있는 Mac에서만 SSH 커밋 서명 |
+| 언어 | `mise.lock`에 고정한 버전으로 고른 언어 설치, Python을 고르면 uv와 ruff도 설치 |
+| AI 에이전트 | Claude Code와 Codex 공통 설정, 상태 표시줄, 고른 MCP 서버 등록 |
+| 개인정보 | Homebrew, gh와 여러 CLI 도구의 사용 통계 전송 끄기 |
+| macOS | 키 반복 속도, 자동 고침 끄기, Finder 경로 막대, `.DS_Store` 만들지 않기 |
+
+### AI 에이전트 안전장치
+
+에이전트를 고르면 에이전트가 실수해도 되돌릴 수 있게 환경을 바꿔요.
+
+- 에이전트 셸의 `rm`은 파일을 휴지통으로 옮겨요. 임시 폴더 안의 파일만 바로 지워요.
+- Claude Code 권한 설정에서 `git push --force`를 막아요.
+- 에이전트가 작업하는 동안에는 덮개를 닫아도 Mac이 잠들지 않아요. 전원에 연결하지 않은 채 배터리가 30% 아래로 떨어지면 다시 잠들 수 있게 풀어요.
+
+### Caps Lock 한영 전환
+
+macOS 기본 Caps Lock 전환은 키를 뗄 때 입력 소스가 바뀌어서, 빠르게 치면 첫 글자가 이전 언어로 들어가요. 이 설정은 Caps Lock을 F18로 바꾸고, F18을 누르는 순간 입력 소스가 바뀌게 해요. 로그인할 때마다 LaunchAgent가 매핑을 다시 적용해요.
+
+## 사용법
+
+다른 Mac에서 바꾼 설정을 받아 적용하세요.
+
+```sh
+chezmoi update
+```
+
+설치 질문에 다시 답하려면 `--prompt`를 붙여 init을 실행하세요. 바뀐 답에 맞게 패키지를 설치하고 설정을 다시 써요.
+
+```sh
+chezmoi init --prompt --apply
+```
+
+`~/.claude/CLAUDE.md`와 `~/.codex/AGENTS.md`에서는 `dotfiles:agent-instructions` 표시 사이만 이 저장소가 관리해요. 표시 밖에 쓴 개인 지침은 적용해도 그대로 남아요. `~/.claude/settings.json`에는 공통 키만 합치고, 플러그인과 모델 같은 개인 설정은 건드리지 않아요.
 
 ## 기여하기
 
@@ -22,11 +88,11 @@ macOS 개발 환경을 chezmoi 하나로 설치하고 맞추는 저장소예요.
 feat(ghostty): 폰트 선택지 추가
 ```
 
-커밋하기 전에 저장소의 git hook을 켜세요. 커밋 메시지 형식, 비밀값 유출, 스크립트 문법과 init 선택지를 검사해요. CI도 같은 검사를 실행해요.
+커밋하기 전에 검사 도구를 설치하고 저장소의 git hook을 켜세요. hook은 커밋 메시지 형식, 비밀값 유출, 스크립트 문법을 검사해요. 설치 질문의 여러 조합으로 파일을 만들어 적용까지 시험해요. CI도 같은 검사를 실행해요.
 
 ```sh
 brew install gitleaks shellcheck actionlint zizmor chezmoi jq mise uv ruff
 git config core.hooksPath .githooks
 ```
 
-`main`에는 PR로만 반영해요. PR은 squash로 머지해서 PR 제목이 그대로 커밋 메시지가 돼요.
+`main`에는 PR로만 반영할 수 있어요. PR은 squash로 머지해서 PR 제목이 그대로 커밋 메시지가 돼요.
