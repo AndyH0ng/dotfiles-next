@@ -219,6 +219,11 @@ class McpRegistrationTests(unittest.TestCase):
         calls = self.run_script(["claude"], ["safari"], {"chrome-devtools": personal})
         self.assertNotIn("mcp remove chrome-devtools -s user", calls)
 
+    def test_personal_env_keeps_the_server(self):
+        personal = self.registered(self.CHROME, env={"TOKEN_FILE": "/private/token"})
+        calls = self.run_script(["claude"], ["safari"], {"chrome-devtools": personal})
+        self.assertNotIn("mcp remove chrome-devtools -s user", calls)
+
     def test_dropping_claude_removes_every_server_this_repo_registered(self):
         safari = DATA["mcp_servers"]["safari"]
         servers = {

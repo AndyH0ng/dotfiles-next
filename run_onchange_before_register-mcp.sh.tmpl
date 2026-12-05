@@ -11,12 +11,12 @@ command -v claude >/dev/null || exit 0
 config="$HOME/.claude.json"
 
 # ours <name> <command> [args...]: the user entry is exactly what this repo registers,
-# so a personal server under the same name is left alone.
+# with no env of its own, so a personal server under the same name is left alone.
 ours() {
   local name=$1
   shift
   [ -f "$config" ] && jq -e --arg name "$name" \
-    '.mcpServers[$name] | . != null and [.command] + (.args // []) == $ARGS.positional' \
+    '.mcpServers[$name] | . != null and [.command] + (.args // []) == $ARGS.positional and (.env // {}) == {}' \
     "$config" --args -- "$@" >/dev/null 2>&1
 }
 {{- $claude := has "claude" .agents }}
@@ -28,8 +28,10 @@ ours() {
 claude mcp remove {{ $server.name | quote }} -s user >/dev/null 2>&1 || true
 claude mcp add {{ $server.name | quote }} -s user -- {{ $cmd }}
 {{-   else }}
+# A failed removal must not stop the servers after it; the next change retries.
 if ours {{ $server.name | quote }} {{ $cmd }}; then
-  claude mcp remove {{ $server.name | quote }} -s user >/dev/null
+  claude mcp remove {{ $server.name | quote }} -s user >/dev/null \
+    || echo "register-mcp: could not remove {{ $server.name }}" >&2
 fi
 {{-   end }}
 {{- end }}
