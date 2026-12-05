@@ -1,7 +1,7 @@
 #!/bin/sh
-for tool in gitleaks shellcheck actionlint zizmor chezmoi jq uv ruff; do
+for tool in gitleaks shellcheck actionlint zizmor chezmoi jq mise uv ruff; do
   if ! command -v "$tool" >/dev/null 2>&1; then
-    echo "pre-commit: $tool is not installed. Run 'brew install gitleaks shellcheck actionlint zizmor chezmoi jq uv ruff'." >&2
+    echo "pre-commit: $tool is not installed. Run 'brew install gitleaks shellcheck actionlint zizmor chezmoi jq mise uv ruff'." >&2
     exit 1
   fi
 done
