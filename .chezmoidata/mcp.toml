@@ -1,0 +1,13 @@
+# MCP servers for the init "mcp" answer, registered with each picked agent
+# under name. Clients keep their own authentication and state.
+
+[mcp_servers.chrome-devtools]
+name = "chrome-devtools"
+command = "bunx"
+args = ["chrome-devtools-mcp@latest", "--autoConnect", "--channel", "canary", "--no-usage-statistics"]
+
+# Built into Safari 27 or later. No third-party server or runtime required.
+[mcp_servers.safari]
+name = "safari-mcp"
+command = "/usr/bin/safaridriver"
+args = ["--mcp"]

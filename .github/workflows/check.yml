@@ -18,7 +18,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install tools
-        run: brew install gitleaks shellcheck actionlint zizmor chezmoi
+        run: brew install gitleaks shellcheck actionlint zizmor chezmoi uv ruff
       - name: Lint and init tests
         run: .githooks/lint
       - name: Secret scan over the whole history

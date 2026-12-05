@@ -1,0 +1,257 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["tomlkit==0.13.3"]
+# ///
+"""Offline checks for the Codex and Claude settings mergers and the sleep guard."""
+
+import copy
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+import tomlkit
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from codex_config import render
+
+DATA = {}
+for path in (ROOT / ".chezmoidata").glob("*.toml"):
+    DATA.update(tomllib.loads(path.read_text()))
+
+
+def settings(mcp=("chrome-devtools",)):
+    data = copy.deepcopy(DATA)
+    data["mcp"] = list(mcp)
+    return data
+
+
+class CodexConfigTests(unittest.TestCase):
+    def test_private_settings_and_comments_survive(self):
+        current = """# private local configuration
+model = "personal-model"
+[projects."/private/example"]
+trust_level = "trusted"
+[mcp_servers.personal]
+url = "https://example.invalid"
+bearer_token_env_var = "PERSONAL_TOKEN"
+[shell_environment_policy.set]
+MY_LOCAL_SETTING = "keep"
+[sandbox_workspace_write]
+writable_roots = ["/private/local-root"]
+[analytics]
+enabled = true # previously enabled
+"""
+        result = render(current, settings())
+        doc = tomlkit.parse(result)
+        self.assertEqual(doc["model"], "personal-model")
+        self.assertEqual(doc["projects"]["/private/example"]["trust_level"], "trusted")
+        self.assertEqual(
+            doc["mcp_servers"]["personal"]["bearer_token_env_var"], "PERSONAL_TOKEN"
+        )
+        self.assertEqual(
+            doc["shell_environment_policy"]["set"]["MY_LOCAL_SETTING"], "keep"
+        )
+        self.assertFalse(doc["analytics"]["enabled"])
+        self.assertEqual(
+            doc["sandbox_workspace_write"]["writable_roots"],
+            ["/private/local-root", str(Path.home() / ".Trash")],
+        )
+        self.assertIn("# private local configuration", result)
+        self.assertEqual(render(result, settings()), result)
+
+    def test_unpicked_mcp_disables_only_the_managed_transport(self):
+        doc = tomlkit.parse(render("", settings()))
+        doc["mcp_servers"]["chrome-devtools"]["oauth"] = {"client_secret": "private"}
+        result = tomlkit.parse(render(tomlkit.dumps(doc), settings(mcp=())))
+        server = result["mcp_servers"]["chrome-devtools"]
+        self.assertFalse(server["enabled"])
+        self.assertEqual(server["oauth"]["client_secret"], "private")
+        local = '[mcp_servers.chrome-devtools]\ncommand="personal-command"\n'
+        server = tomlkit.parse(render(local, settings(mcp=())))["mcp_servers"][
+            "chrome-devtools"
+        ]
+        self.assertEqual(server["command"], "personal-command")
+        self.assertNotIn("enabled", server)
+
+    def test_safari_registers_under_its_client_name(self):
+        server = tomlkit.parse(render("", settings(mcp=("safari",))))["mcp_servers"][
+            "safari-mcp"
+        ]
+        self.assertEqual(server["command"], "/usr/bin/safaridriver")
+        self.assertEqual(server["args"], ["--mcp"])
+        self.assertTrue(server["enabled"])
+        self.assertNotIn("name", server)
+
+    def test_invalid_config_fails_instead_of_replacing_it(self):
+        with self.assertRaises(tomlkit.exceptions.ParseError):
+            render("[broken", settings())
+        with self.assertRaises(TypeError):
+            render('analytics = "not a table"', settings())
+
+
+class ClaudeSettingsTests(unittest.TestCase):
+    def merge(self, current):
+        with tempfile.TemporaryDirectory() as home:
+            config = Path(home) / "chezmoi.toml"
+            config.write_text("[data]\n")
+            script = subprocess.check_output(
+                [
+                    "chezmoi",
+                    "execute-template",
+                    "--source",
+                    str(ROOT),
+                    "--config",
+                    str(config),
+                ],
+                stdin=(ROOT / "dot_claude/modify_settings.json.tmpl").open(),
+                text=True,
+                env={**os.environ, "HOME": home},
+            )
+        return json.loads(
+            subprocess.check_output(["sh", "-c", script], input=current, text=True)
+        )
+
+    def test_local_settings_survive_and_managed_keys_win(self):
+        result = self.merge(
+            json.dumps(
+                {
+                    "model": "opus",
+                    "theme": "light",
+                    "enabledPlugins": {"local@market": True},
+                    "env": {"LOCAL": "1"},
+                    "permissions": {"deny": ["Read(~/secret)"], "allow": ["Bash(ls)"]},
+                }
+            )
+        )
+        managed = DATA["claude"]["settings"]
+        self.assertEqual(result["model"], "opus")
+        self.assertEqual(result["enabledPlugins"], {"local@market": True})
+        self.assertEqual(result["theme"], managed["theme"])
+        self.assertEqual(result["env"]["LOCAL"], "1")
+        self.assertEqual(result["env"]["DISABLE_TELEMETRY"], "1")
+        self.assertEqual(result["permissions"]["allow"], ["Bash(ls)"])
+        self.assertEqual(
+            result["permissions"]["deny"],
+            ["Read(~/secret)", *managed["permissions"]["deny"]],
+        )
+        self.assertEqual(self.merge(json.dumps(result)), result)
+
+    def test_empty_settings_get_the_managed_keys(self):
+        self.assertEqual(self.merge(""), DATA["claude"]["settings"])
+
+
+class SleepGuardTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="dotfiles-agents-")
+        self.addCleanup(temporary.cleanup)
+        self.temp = Path(temporary.name)
+        self.bin = self.temp / "bin"
+        self.bin.mkdir()
+        self.guard = ["bash", str(ROOT / "dot_local/bin/executable_agent-sleep-guard")]
+
+    def mock(self, commands):
+        for name, body in commands.items():
+            path = self.bin / name
+            path.write_text(body)
+            path.chmod(0o755)
+
+    def test_detection_uses_active_assertions(self):
+        self.mock(
+            {
+                "pmset": '#!/bin/sh\nprintf "%s\\n" "$ASSERTIONS"\n',
+                "pgrep": "#!/bin/sh\nexit 1\n",
+            }
+        )
+        for assertion, active in (
+            ("", False),
+            (
+                'pid 123(codex): [0x01] 00:01:00 PreventUserIdleSystemSleep named: "Codex"',
+                True,
+            ),
+            (
+                'pid 123(other): [0x01] 00:01:00 PreventUserIdleSystemSleep named: "other"',
+                False,
+            ),
+            (
+                'pid 123(codex): [0x01] 00:01:00 PreventUserIdleDisplaySleep named: "Codex"',
+                False,
+            ),
+        ):
+            with self.subTest(assertion=assertion):
+                result = subprocess.run(
+                    [*self.guard, "--check"],
+                    env={
+                        **os.environ,
+                        "PATH": f"{self.bin}:/usr/bin:/bin",
+                        "ASSERTIONS": assertion,
+                    },
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 0 if active else 1)
+                self.assertEqual(result.stdout, "")
+
+    def test_battery_grace_and_release(self):
+        self.mock(
+            {
+                "pmset": """#!/bin/sh
+case "$*" in
+  '-g assertions') printf '%s\\n' "$ASSERTIONS" ;;
+  '-g batt') printf '%s\\n' "$BATTERY" ;;
+  '-g') echo "SleepDisabled $HELD" ;;
+esac
+""",
+                "pgrep": "#!/bin/sh\nexit 1\n",
+                "sudo": """#!/bin/sh
+[ "$2" = -l ] && exit 0
+printf '%s\\n' "$*" >> "$SUDO_LOG"
+""",
+            }
+        )
+        state = self.temp / "state"
+        log = self.temp / "sudo.log"
+        env = {
+            **os.environ,
+            "PATH": f"{self.bin}:/usr/bin:/bin",
+            "XDG_STATE_HOME": str(state),
+            "SUDO_LOG": str(log),
+            "ASSERTIONS": 'pid 123(codex): [0x1] PreventUserIdleSystemSleep named: "Codex"',
+            "BATTERY": "Now drawing from 'AC Power' 80%",
+            "HELD": "0",
+        }
+
+        def run():
+            subprocess.run(
+                self.guard, env=env, check=True, capture_output=True, text=True
+            )
+
+        run()
+        self.assertIn("disablesleep 1", log.read_text())
+        # An idle client within the grace period keeps the hold.
+        log.write_text("")
+        env.update(ASSERTIONS="", HELD="1")
+        run()
+        self.assertEqual(log.read_text(), "")
+        # Expired grace releases the hold, including after a crashed client.
+        (state / "agent-sleep-guard/last-working").write_text("0")
+        run()
+        self.assertIn("disablesleep 0", log.read_text())
+        # Low battery wins even while an agent is working.
+        log.write_text("")
+        env.update(
+            ASSERTIONS="pid 123(codex): [0x1] PreventUserIdleSystemSleep",
+            BATTERY="Now drawing from 'Battery Power' 20%",
+        )
+        run()
+        self.assertIn("disablesleep 0", log.read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

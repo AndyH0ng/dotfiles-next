@@ -1,0 +1,15 @@
+# Keys of ~/.codex/config.toml this repo owns. Models, trust, plugins and
+# personal MCP servers stay local.
+[codex.features]
+prevent_idle_sleep = true
+
+[codex.analytics]
+enabled = false
+
+[codex.shell_environment_policy.set]
+DOTFILES_AGENT = "codex"
+
+# The agent rm must be able to move workspace files to the user's Trash.
+# The merger expands ~ and keeps any additional local writable roots.
+[codex.sandbox_workspace_write]
+writable_roots = ["~/.Trash"]

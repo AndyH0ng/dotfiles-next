@@ -1,0 +1,9 @@
+#!/bin/sh
+# Merges owned keys and never copies private Codex state back into the repo.
+set -eu
+settings=$(mktemp)
+trap 'rm -f "$settings"' EXIT
+cat >"$settings" <<'DOTFILES_CODEX_DATA'
+{{ dict "codex" .codex "mcp" .mcp "mcp_servers" .mcp_servers | toJson }}
+DOTFILES_CODEX_DATA
+/opt/homebrew/bin/uv run --script {{ joinPath .chezmoi.sourceDir "scripts/codex_config.py" | quote }} --data-file "$settings"
