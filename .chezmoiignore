@@ -1,2 +1,13 @@
 README.md
 tests
+scripts
+{{- if not (has "claude" .agents) }}
+.claude
+{{- end }}
+{{- if not (has "codex" .agents) }}
+.codex
+{{- end }}
+{{- if not .agents }}
+.local/agent-bin
+.local/bin/agent-sleep-guard
+{{- end }}

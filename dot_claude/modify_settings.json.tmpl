@@ -1,0 +1,13 @@
+#!/bin/sh
+# Merges the keys in .chezmoidata/claude.toml into ~/.claude/settings.json.
+set -eu
+managed=$(cat <<'DOTFILES_CLAUDE_SETTINGS'
+{{ .claude.settings | toJson }}
+DOTFILES_CLAUDE_SETTINGS
+)
+current=$(cat)
+[ -n "$current" ] || current='{}'
+printf '%s\n' "$current" | jq --argjson managed "$managed" '
+  (.permissions.deny // []) as $deny
+  | . * $managed
+  | .permissions.deny = $deny + ($managed.permissions.deny - $deny)'

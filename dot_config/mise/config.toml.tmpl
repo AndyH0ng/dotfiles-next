@@ -1,0 +1,24 @@
+# Languages picked at init. "latest", "lts" and "3.13" resolve once into
+# mise.lock, which covers every language so any pick installs with --locked.
+# Bump the pins with scripts/bump-mise-lock.
+[tools]
+{{- if has "node" .languages }}
+node = "lts"
+pnpm = "latest"
+{{- end }}
+{{- if has "python" .languages }}
+python = "3.13"
+{{- end }}
+{{- if has "bun" .languages }}
+bun = "latest"
+{{- end }}
+{{- if has "java" .languages }}
+java = "temurin-21"
+{{- end }}
+{{- if has "rust" .languages }}
+rust = "stable"
+{{- end }}
+
+[settings]
+lockfile_platforms = ["macos-arm64"]
+minimum_release_age = "7d"

@@ -1,0 +1,9 @@
+# Python CLIs installed with `uv tool install` when python is picked.
+# python pins the interpreter for one tool when it can't use the mise one.
+
+[[uv_tools]]
+requirement = "pyrefly"
+
+[[uv_tools]]
+requirement = "markitdown[all]>=0.1.9,<0.2"
+python = "3.12"

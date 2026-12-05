@@ -1,0 +1,20 @@
+# Terminal font for each init "font" answer. family must match
+# `ghostty +list-fonts` exactly. The casks are in .chezmoitemplates/Brewfile.
+# Ghostty has Symbols Nerd Font built in, so fonts without icons still show them.
+[fonts]
+hangul = "Pretendard" # fallback for Hangul, which none of the terminal fonts have
+size = 14
+
+[fonts.terminal.sf-mono-ligature]
+family = "LigaSFMono Nerd Font"
+style = "Regular"
+style_italic = "Italic"
+
+[fonts.terminal.cascadia-code]
+family = "Cascadia Code"
+
+[fonts.terminal.ibm-plex-mono]
+family = "IBM Plex Mono"
+
+[fonts.terminal.sf-mono]
+family = "SF Mono"

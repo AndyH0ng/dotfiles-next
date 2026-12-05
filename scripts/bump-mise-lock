@@ -1,0 +1,22 @@
+#!/bin/sh
+# Re-resolves every language in dot_config/mise/mise.lock. Renders the mise
+# config with all languages on, so the lock covers any pick.
+set -eu
+src=$(git rev-parse --show-toplevel)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+mkdir -p "$tmp/.config/chezmoi"
+HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" chezmoi execute-template --source "$src" '[data]
+{{- range (include ".chezmoidata/choices.toml" | fromToml).questions }}{{ if eq .key "languages" }}
+languages = {{ .options | toJson }}
+{{- end }}{{ end }}' \
+  >"$tmp/.config/chezmoi/chezmoi.toml"
+HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" chezmoi execute-template --source "$src" <"$src/dot_config/mise/config.toml.tmpl" >"$tmp/mise.toml"
+
+: >"$tmp/empty.toml"
+cd "$tmp"
+export MISE_GLOBAL_CONFIG_FILE="$tmp/empty.toml" MISE_SYSTEM_CONFIG_FILE="$tmp/empty.toml"
+mise trust --quiet "$tmp/mise.toml"
+mise lock
+cp "$tmp/mise.lock" "$src/dot_config/mise/mise.lock"

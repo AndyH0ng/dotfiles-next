@@ -1,0 +1,22 @@
+#!/bin/bash
+# Installs Homebrew and the packages picked at init. Runs again whenever the
+# rendered Brewfile below changes. Before files are written, so later scripts
+# can use what it installs.
+set -euo pipefail
+
+if ! command -v brew >/dev/null 2>&1; then
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# Trust single formulae and casks from third-party taps, not the whole tap.
+brew tap tinted-theming/tinted
+brew trust --formula tinted-theming/tinted/tinty
+{{- if eq .font "sf-mono-ligature" }}
+brew tap andyh0ng/tap
+brew trust --cask andyh0ng/tap/font-liga-sf-mono-nerd-font
+{{- end }}
+
+brew bundle --no-upgrade --file=- <<'BREWFILE'
+{{ includeTemplate "Brewfile" . }}
+BREWFILE
