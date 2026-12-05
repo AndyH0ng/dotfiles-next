@@ -1,0 +1,85 @@
+#!/bin/sh
+input=$(cat)
+
+model=$(echo "$input" | jq -r '.model.display_name // "?"' | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
+dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // "?"')
+ctx_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
+five_h=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
+seven_d=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
+
+dirname=$(basename "$dir")
+branch=$(git -C "$dir" branch --show-current 2>/dev/null)
+
+# hex → truecolor escape
+rgb() {
+  h=$1; rest=${h#??}
+  printf '\033[38;2;%d;%d;%dm' "0x${h%????}" "0x${rest%??}" "0x${h#????}"
+}
+{{- $p := .theme.palette }}
+cyan=$(rgb {{ $p.base0C }})
+green=$(rgb {{ $p.base0B }})
+yellow=$(rgb {{ $p.base0A }})
+blue=$(rgb {{ $p.base0D }})
+magenta=$(rgb {{ $p.base0E }})
+red=$(rgb {{ $p.base08 }})
+muted=$(rgb {{ $p.base03 }})
+reset=$(printf '\033[0m')
+
+BAR_WIDTH=10
+
+# "label [bar] pct%" into $bar_out
+render_bar() {
+  label=$1
+  pct=$2
+  if [ -z "$pct" ]; then
+    bar_out=$(printf '%b%s --%b' "$muted" "$label" "$reset")
+    return
+  fi
+  pct_int=$(printf '%.0f' "$pct")
+  if [ "$pct_int" -lt 50 ]; then
+    color="$green"
+  elif [ "$pct_int" -lt 80 ]; then
+    color="$yellow"
+  else
+    color="$red"
+  fi
+  filled=$(((pct_int * BAR_WIDTH + 50) / 100))
+  [ "$filled" -gt "$BAR_WIDTH" ] && filled=$BAR_WIDTH
+  [ "$filled" -lt 0 ] && filled=0
+  empty=$((BAR_WIDTH - filled))
+  filled_str=""
+  [ "$filled" -gt 0 ] && filled_str=$(printf '%0.sX' $(seq 1 "$filled") 2>/dev/null | tr 'X' '█')
+  empty_str=""
+  [ "$empty" -gt 0 ] && empty_str=$(printf '%0.sX' $(seq 1 "$empty") 2>/dev/null | tr 'X' '░')
+  bar_out=$(printf '%b%s%b %b%s%b%b%s%b %b%s%%%b' \
+    "$muted" "$label" "$reset" \
+    "$color" "$filled_str" "$reset" "$muted" "$empty_str" "$reset" \
+    "$color" "$pct_int" "$reset")
+}
+
+# line 1: model @ dir [branch]
+line1="${cyan}${model}${reset} ${muted}@${reset} ${blue}${dirname}${reset}"
+if [ -n "$branch" ]; then
+  line1="${line1} ${muted}on${reset} ${magenta}${branch}${reset}"
+fi
+
+# line 2: ctx / 5h / 7d, each only once its data exists
+line2=""
+if [ -n "$ctx_pct" ]; then
+  render_bar ctx "$ctx_pct"
+  line2="$bar_out"
+fi
+if [ -n "$five_h" ]; then
+  render_bar 5h "$five_h"
+  [ -n "$line2" ] && line2="${line2}    ${bar_out}" || line2="$bar_out"
+fi
+if [ -n "$seven_d" ]; then
+  render_bar 7d "$seven_d"
+  [ -n "$line2" ] && line2="${line2}    ${bar_out}" || line2="$bar_out"
+fi
+
+if [ -n "$line2" ]; then
+  printf '%s\n%s\n' "$line1" "$line2"
+else
+  printf '%s\n' "$line1"
+fi
