@@ -1,0 +1,97 @@
+{{- /* Rendered by run_onchange_before_install-packages.sh.tmpl with the init answers. */ -}}
+tap "tinted-theming/tinted"
+
+# shell
+brew "antidote"
+brew "starship"
+brew "zsh-patina"
+brew "vivid"
+brew "tinted-theming/tinted/tinty"
+brew "fastfetch"
+
+# cli
+brew "mise"
+brew "zoxide"
+brew "fzf"
+brew "atuin"
+brew "eza"
+brew "bat"
+brew "fd"
+brew "ugrep"
+brew "bfs"
+brew "git-delta"
+brew "mergiraf"
+brew "git"
+brew "gh"
+brew "lazygit"
+brew "chezmoi"
+brew "jq"
+brew "xh"
+brew "qpdf"
+{{- if has "python" .languages }}
+brew "uv"
+brew "ruff"
+{{- end }}
+
+# terminal
+cask "ghostty"
+cask "font-pretendard"
+{{- if eq .font "sf-mono-ligature" }}
+tap "andyh0ng/tap"
+cask "andyh0ng/tap/font-liga-sf-mono-nerd-font"
+{{- else }}
+cask "font-symbols-only-nerd-font"
+{{-   if eq .font "cascadia-code" }}
+cask "font-cascadia-code"
+{{-   else if eq .font "ibm-plex-mono" }}
+cask "font-ibm-plex-mono"
+{{-   else if eq .font "sf-mono" }}
+cask "font-sf-mono"
+{{-   end }}
+{{- end }}
+
+{{- if .vscode }}
+
+# editor
+cask "visual-studio-code"
+{{- end }}
+
+{{- if or .agents .mcp }}
+
+# agents
+{{-   if has "claude" .agents }}
+cask "claude-code@latest"
+{{-   end }}
+{{-   if has "codex" .agents }}
+cask "codex"
+{{-   end }}
+{{-   if has "chrome-devtools" .mcp }}
+cask "google-chrome@canary"
+{{-   end }}
+{{- end }}
+
+{{- if .apps }}
+
+# apps
+{{-   if has "orbstack" .apps }}
+cask "orbstack"
+{{-   end }}
+{{-   if has "ui-fonts" .apps }}
+cask "font-sf-pro"
+cask "font-sf-compact"
+cask "font-suit"
+cask "font-suite"
+{{-   end }}
+{{-   if has "notion" .apps }}
+cask "notion"
+{{-   end }}
+{{-   if has "figma" .apps }}
+cask "figma"
+{{-   end }}
+{{-   if has "launchos" .apps }}
+cask "launchos"
+{{-   end }}
+{{-   if has "wblock" .apps }}
+cask "wblock"
+{{-   end }}
+{{- end }}
