@@ -5,7 +5,7 @@ set -euo pipefail
 {{- if has "defaults" .macos }}
 {{-   range .macos_defaults }}
 {{-     $kind := kindOf .value }}
-defaults write {{ .domain }} {{ .key }} {{ if eq $kind "bool" }}-bool {{ .value }}{{ else if eq $kind "string" }}-string {{ .value | quote }}{{ else if eq $kind "float64" }}-float {{ .value }}{{ else }}-int {{ .value }}{{ end }}
+defaults write {{ .domain }} {{ .key }} {{ if eq $kind "bool" }}-bool {{ .value }}{{ else if eq $kind "string" }}-string '{{ .value | replace "'" "'\\''" }}'{{ else if eq $kind "float64" }}-float {{ .value }}{{ else }}-int {{ .value }}{{ end }}
 {{-   end }}
 {{-   $restart := list }}
 {{-   range .macos_defaults }}{{ if hasKey . "restart" }}{{ $restart = append $restart .restart }}{{ end }}{{ end }}

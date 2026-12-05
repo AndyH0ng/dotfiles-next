@@ -48,9 +48,10 @@ EOF
 
 uninstall() {
 	launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-	rm -f "$PLIST"
 	hidutil property --set '{"UserKeyMapping":[]}' >/dev/null
 	set_hotkey 61 32 49 786432 # macOS 기본값 ⌃⌥Space
+	# 마지막에 지워요. 앞 단계가 실패하면 다음 apply가 plist를 보고 다시 제거해요.
+	rm -f "$PLIST"
 	echo "hangul-capslock: 제거 완료"
 }
 
@@ -64,7 +65,7 @@ status() {
 	fi
 	echo "== 단축키 61 (다음 입력 소스)"
 	/usr/libexec/PlistBuddy -c 'Print :AppleSymbolicHotKeys:61' \
-		"$HOME/Library/Preferences/com.apple.symbolichotkeys.plist" 2>/dev/null | tr -s ' \n' ' '
+		"$HOME/Library/Preferences/com.apple.symbolichotkeys.plist" 2>/dev/null | tr -s ' \n' ' ' || echo "(없음)"
 	echo
 	echo "== 언어 팝업: $(defaults read -g TSMLanguageIndicatorEnabled 2>/dev/null || echo '켜짐(기본)')"
 	echo "== LaunchAgent: $(launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1 && echo 로드됨 || echo 없음)"
