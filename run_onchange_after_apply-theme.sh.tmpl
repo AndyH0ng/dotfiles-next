@@ -1,0 +1,9 @@
+#!/bin/bash
+# Downloads the tinty theme repos and applies the scheme to the shell and fzf.
+# Runs again when the scheme changes.
+# scheme: {{ .theme.scheme }}
+set -euo pipefail
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+tinty install
+tinty apply {{ .theme.scheme | quote }}
