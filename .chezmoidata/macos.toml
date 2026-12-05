@@ -1,0 +1,69 @@
+# Applied when "defaults" is picked under the init "macos" answer.
+# The `defaults write` type comes from the TOML value: bool, int, float or string.
+# restart names an app to relaunch so the change applies.
+
+# keyboard (takes effect after logout)
+[[macos_defaults]]
+domain = "NSGlobalDomain"
+key = "KeyRepeat"
+value = 2
+
+[[macos_defaults]]
+domain = "NSGlobalDomain"
+key = "InitialKeyRepeat"
+value = 15
+
+[[macos_defaults]]
+domain = "NSGlobalDomain"
+key = "ApplePressAndHoldEnabled"
+value = false
+
+[[macos_defaults]]
+domain = "NSGlobalDomain"
+key = "NSAutomaticCapitalizationEnabled"
+value = false
+
+[[macos_defaults]]
+domain = "NSGlobalDomain"
+key = "NSAutomaticPeriodSubstitutionEnabled"
+value = false
+
+[[macos_defaults]]
+domain = "NSGlobalDomain"
+key = "NSAutomaticQuoteSubstitutionEnabled"
+value = false
+
+# input-source popup next to the cursor; Sonoma+ switches only after it fades
+[[macos_defaults]]
+domain = "NSGlobalDomain"
+key = "TSMLanguageIndicatorEnabled"
+value = false
+
+[[macos_defaults]]
+domain = "com.apple.finder"
+key = "ShowPathbar"
+value = true
+restart = "Finder"
+
+[[macos_defaults]]
+domain = "com.apple.finder"
+key = "FXEnableExtensionChangeWarning"
+value = false
+restart = "Finder"
+
+# empty the Trash after 30 days, where the agents' rm sends files
+[[macos_defaults]]
+domain = "com.apple.finder"
+key = "FXRemoveOldTrashItems"
+value = true
+restart = "Finder"
+
+[[macos_defaults]]
+domain = "com.apple.desktopservices"
+key = "DSDontWriteNetworkStores"
+value = true
+
+[[macos_defaults]]
+domain = "com.apple.desktopservices"
+key = "DSDontWriteUSBStores"
+value = true
