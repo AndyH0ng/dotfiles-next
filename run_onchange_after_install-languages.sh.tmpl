@@ -1,6 +1,8 @@
 #!/bin/bash
 # Installs the picked languages at the versions in mise.lock, then the uv tools.
 # After files are written, so ~/.config/mise is in place.
+# Runs again when the picked languages or mise.lock change.
+# languages: {{ .languages | join " " }}
 # mise.lock hash: {{ include "dot_config/mise/mise.lock" | sha256sum }}
 set -euo pipefail
 eval "$(/opt/homebrew/bin/brew shellenv)"
