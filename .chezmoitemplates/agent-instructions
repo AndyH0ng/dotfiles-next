@@ -4,7 +4,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cat >"$tmp/current"
 cat >"$tmp/body" <<'DOTFILES_AGENT_INSTRUCTIONS'
-{{ .agents.instructions | trimSuffix "\n" }}
+{{ .agent_instructions | trimSuffix "\n" }}
 DOTFILES_AGENT_INSTRUCTIONS
 
 # Migrate the unmarked initial defaults without duplicating them.

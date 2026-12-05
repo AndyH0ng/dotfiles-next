@@ -1,8 +1,7 @@
 # Shared guidance for Claude Code and Codex, kept in a managed block of
 # ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md. Write personal guidance outside
 # the block: apply leaves it as is.
-[agents]
-instructions = """
+agent_instructions = """
 # Working preferences
 
 - Read the project's AGENTS.md and follow its build and verification commands.
