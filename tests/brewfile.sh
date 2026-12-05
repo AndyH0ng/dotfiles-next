@@ -7,17 +7,17 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 mkdir -p "$tmp/.config/chezmoi"
-HOME="$tmp" chezmoi execute-template --source "$src" '[data]
+HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" chezmoi execute-template --source "$src" '[data]
 {{- range (include ".chezmoidata/choices.toml" | fromToml).questions }}
 {{ .key }} = {{ if eq .type "choice" }}{{ .default | toJson }}{{ else if eq .type "multi" }}{{ .options | toJson }}{{ else }}true{{ end }}
 {{- end }}' >"$tmp/.config/chezmoi/chezmoi.toml" || exit 1
 
 # The default font pulls the third-party tap; render every other font too.
-fonts=$(HOME="$tmp" chezmoi execute-template --source "$src" \
+fonts=$(HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" chezmoi execute-template --source "$src" \
   '{{ range (include ".chezmoidata/choices.toml" | fromToml).questions }}{{ if eq .key "font" }}{{ .options | join " " }}{{ end }}{{ end }}') || exit 1
 for font in $fonts; do
   sed "s/^font = .*/font = \"$font\"/" "$tmp/.config/chezmoi/chezmoi.toml" >"$tmp/font.toml"
-  HOME="$tmp" chezmoi execute-template --source "$src" --config "$tmp/font.toml" \
+  HOME="$tmp" XDG_CONFIG_HOME="$tmp/.config" chezmoi execute-template --source "$src" --config "$tmp/font.toml" \
     '{{ includeTemplate "Brewfile" . }}' >>"$tmp/Brewfile" || exit 1
 done
 
