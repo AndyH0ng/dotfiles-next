@@ -1,6 +1,6 @@
 #!/bin/sh
 title=$(grep -v '^#' "$1" | head -n 1)
 case $title in
-  fixup!* | squash!* | amend!*) exit 0 ;;
+  fixup!* | squash!* | amend!* | "Merge "*) exit 0 ;;
 esac
 exec "$(dirname "$0")/check-title" "$title"
