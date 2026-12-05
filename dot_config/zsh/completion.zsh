@@ -6,6 +6,8 @@ _comp_paths="${(F)fpath}"
 _stale=(~/.zcompdump(N.mh+24))
 if (( $#_stale )) || [[ ! -s ~/.zcompdump || ! -r $_comp_cache ||
     "$(<"$_comp_cache")" != "$_comp_paths" || ~/.zsh_plugins.txt -nt ~/.zcompdump ]]; then
+  # compinit reuses a dump whose file count still matches; drop it so new paths register.
+  /bin/rm -f ~/.zcompdump ~/.zcompdump.zwc # not the agent rm, which keeps a copy in the Trash
   compinit
   zcompile ~/.zcompdump
   mkdir -p "${_comp_cache:h}"
