@@ -11,7 +11,7 @@ status=0
 
 render() { # render <template>: run a template against the source without the user's config
   mkdir -p "$tmp/render"
-  HOME="$tmp/render" chezmoi execute-template --source "$src" "$1"
+  HOME="$tmp/render" XDG_CONFIG_HOME="$tmp/render/.config" chezmoi execute-template --source "$src" "$1"
 }
 
 init() { # init <case> <answers toml> [flags]: written answers stand in for the prompts
@@ -19,7 +19,7 @@ init() { # init <case> <answers toml> [flags]: written answers stand in for the 
   shift 2
   mkdir -p "$home/.config/chezmoi"
   printf '%s\n' "$answers" >"$home/.config/chezmoi/chezmoi.toml"
-  if ! HOME="$home" chezmoi init --source "$src" --no-tty --promptDefaults "$@" >/dev/null 2>"$home/stderr"; then
+  if ! HOME="$home" XDG_CONFIG_HOME="$home/.config" chezmoi init --source "$src" --no-tty --promptDefaults "$@" >/dev/null 2>"$home/stderr"; then
     echo "FAIL $name: chezmoi init" >&2
     cat "$home/stderr" >&2
     status=1
@@ -27,7 +27,7 @@ init() { # init <case> <answers toml> [flags]: written answers stand in for the 
 }
 
 check() { # check <case> <description> <jq filter over $data and $q>
-  data=$(HOME="$tmp/$1" chezmoi data --source "$src" --format json 2>/dev/null) || data=null
+  data=$(HOME="$tmp/$1" XDG_CONFIG_HOME="$tmp/$1/.config" chezmoi data --source "$src" --format json 2>/dev/null) || data=null
   if jq -en --argjson data "$data" --argjson q "$questions" "$3" >/dev/null; then
     echo "ok   $1: $2"
   else
@@ -84,7 +84,11 @@ for home in "$tmp"/*/; do
   for f in "$src"/run_*.tmpl; do
     [ -e "$f" ] || continue
     name=$(basename "$home"):$(basename "$f")
-    if HOME="$home" chezmoi execute-template --source "$src" <"$f" | shellcheck -; then
+    rendered="$home/rendered.sh"
+    if ! HOME="$home" XDG_CONFIG_HOME="$home/.config" chezmoi execute-template --source "$src" <"$f" >"$rendered"; then
+      echo "FAIL $name: render" >&2
+      status=1
+    elif shellcheck "$rendered"; then
       echo "ok   $name: shellcheck"
     else
       echo "FAIL $name: shellcheck" >&2
