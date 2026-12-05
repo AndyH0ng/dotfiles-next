@@ -39,6 +39,14 @@
 - Codex를 고르면 Python도 설치해요. Codex 설정을 합치는 스크립트가 uv로 돌아가기 때문이에요.
 - Chrome DevTools MCP를 고르면 Bun과 Chrome Canary도 설치해요.
 
+목록 질문은 방향키로 움직이고 `x`로 켜고 끈 뒤 Enter로 넘어가요. 폰트는 하나만 고를 수 있고, 아무것도 고르지 않으면 기본값을 써요.
+
+질문 없이 모두 기본값으로 설치하려면 `--promptDefaults`를 붙이세요.
+
+```sh
+sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --promptDefaults AndyH0ng/dotfiles-next
+```
+
 ## 구성
 
 | 영역 | 설치하고 설정하는 것 |
@@ -93,6 +101,12 @@ feat(ghostty): 폰트 선택지 추가
 ```sh
 brew install gitleaks shellcheck actionlint zizmor chezmoi jq mise uv ruff
 git config core.hooksPath .githooks
+```
+
+설치 질문을 고쳤으면 직접 답해 보세요. 임시 폴더에서 질문만 하고 저장될 답을 보여 줘요. 아무것도 설치하거나 적용하지 않아요.
+
+```sh
+scripts/try-init
 ```
 
 `main`에는 PR로만 반영할 수 있어요. PR은 squash로 머지해서 PR 제목이 그대로 커밋 메시지가 돼요.

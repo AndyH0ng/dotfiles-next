@@ -48,6 +48,10 @@ check schema "when and requires point at existing multi options" '
   | all($q[]; [(.when // [])[], ((.requires // {}) | .[] | .[])]
       | all(split(".") as [$k, $o] | ($multi[$k] // []) | index([$o]) != null))'
 
+check schema "labels name existing options without commas or slashes" '
+  all($q[]; .options as $o | (.labels // {}) | to_entries
+      | all(.key as $k | ($o | index([$k]) != null) and (.value | test("[,/]") | not)))'
+
 # A data key named like a question is replaced by that answer, so templates
 # reading the data table break once the question is answered.
 for f in "$src"/.chezmoidata/*.toml; do
@@ -62,8 +66,23 @@ init default ''
 check default "every answer is its default" '
   all($q[]; .key as $k | $data[$k] == .default)'
 
-init when '' --promptMultichoice 'MCP servers for the agents=safari'
+init when '' --promptMultichoice 'MCP servers for the agents=Safari'
 check when "mcp is skipped without an agent" '$data.mcp == []'
+
+init labels '' --promptMultichoice 'Terminal font=IBM Plex Mono,Languages=Bun/Rust'
+check labels "prompts show labels and answers store options" '
+  $data.font == "ibm-plex-mono" and $data.languages == ["bun", "rust"]'
+
+init again '[data]
+font = "sf-mono"
+languages = ["rust"]
+vscode = true
+apps = ["notion"]
+[data.git]
+name = "A Person"' --prompt
+check again "asking again defaults to the stored answers" '
+  $data.font == "sf-mono" and $data.languages == ["rust"] and $data.vscode
+  and $data.apps == ["notion"] and $data.git.name == "A Person"'
 
 init all-on "$(render '[data]
 {{- range (include ".chezmoidata/choices.toml" | fromToml).questions }}
