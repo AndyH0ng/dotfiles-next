@@ -26,12 +26,12 @@
 
 | 질문 | 선택지 | 기본값 |
 |---|---|---|
-| 터미널 폰트 | [SF Mono Ligature](https://github.com/AndyH0ng/liga-sf-mono), [Cascadia Code](https://github.com/microsoft/cascadia-code), [IBM Plex Mono](https://github.com/IBM/plex), [SF Mono](https://developer.apple.com/fonts/) | SF Mono Ligature |
-| 언어 | [Node](https://nodejs.org/), [Python](https://www.python.org/), [Bun](https://bun.sh/), [Java](https://adoptium.net/), [Rust](https://www.rust-lang.org/) | Node, Python |
-| [VS Code](https://code.visualstudio.com/) | 설치, 설치 안 함 | 설치 안 함 |
-| AI 에이전트 | [Claude Code](https://claude.com/product/claude-code), [Codex](https://github.com/openai/codex) | 없음 |
+| 터미널 폰트 | SF Mono Ligature, Cascadia Code, IBM Plex Mono, SF Mono | SF Mono Ligature |
+| 언어 | Node, Python, Bun, Java, Rust | Node, Python |
+| VS Code | 설치, 설치 안 함 | 설치 안 함 |
+| AI 에이전트 | Claude Code, Codex | 없음 |
 | MCP 서버 | [Chrome DevTools](https://github.com/ChromeDevTools/chrome-devtools-mcp), Safari | 없음 |
-| 앱 | [OrbStack](https://orbstack.dev/), UI 폰트 [SF Pro](https://developer.apple.com/fonts/)와 [SUIT](https://sun.fo/suit), [Notion](https://www.notion.com/), [Figma](https://www.figma.com/), [LaunchOS](https://launchosapp.com/), [wBlock](https://skula.me/project/wblock/) | 없음 |
+| 앱 | [OrbStack](https://orbstack.dev/), UI 폰트 SF Pro와 SUIT, Notion, Figma, [LaunchOS](https://launchosapp.com/), [wBlock](https://skula.me/project/wblock/) | 없음 |
 | macOS 설정 | 기본 설정, Caps Lock 한영 전환 | 없음 |
 | Git 사용자 | 이름, 이메일 | 현재 git 설정 |
 
@@ -51,9 +51,9 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --promptDefaults AndyH0ng/d
 
 | 영역 | 설치하고 설정하는 것 |
 |---|---|
-| 셸 | [zsh](https://www.zsh.org/), [antidote](https://antidote.sh/) 플러그인, [starship](https://starship.rs/) 프롬프트, [zsh-patina](https://github.com/michel-kraemer/zsh-patina) 문법 강조, [atuin](https://atuin.sh/) 히스토리, [zoxide](https://github.com/ajeetdsouza/zoxide) |
-| 터미널 | [Ghostty](https://ghostty.org/), 고른 폰트와 [Pretendard](https://github.com/orioncactus/pretendard) 한글 폰트, [tinty](https://github.com/tinted-theming/tinty)로 맞춘 [base16-snazzy](https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/snazzy.yaml) 테마 |
-| CLI 도구 | [eza](https://eza.rocks), [bat](https://github.com/sharkdp/bat), [fd](https://github.com/sharkdp/fd), [ugrep](https://ugrep.com/), [fzf](https://junegunn.github.io/fzf/), [jq](https://jqlang.github.io/jq/), [xh](https://github.com/ducaale/xh), [lazygit](https://github.com/jesseduffield/lazygit), [gh](https://cli.github.com/) |
+| 셸 | zsh, [antidote](https://antidote.sh/) 플러그인, [starship](https://starship.rs/) 프롬프트, [zsh-patina](https://github.com/michel-kraemer/zsh-patina) 문법 강조, [atuin](https://atuin.sh/) 히스토리, [zoxide](https://github.com/ajeetdsouza/zoxide) |
+| 터미널 | Ghostty, 고른 폰트와 Pretendard 한글 폰트, [tinty](https://github.com/tinted-theming/tinty)로 맞춘 [base16-snazzy](https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/snazzy.yaml) 테마 |
+| CLI 도구 | [eza](https://eza.rocks), [bat](https://github.com/sharkdp/bat), [fd](https://github.com/sharkdp/fd), [ugrep](https://ugrep.com/), [fzf](https://junegunn.github.io/fzf/), jq, [xh](https://github.com/ducaale/xh), [lazygit](https://github.com/jesseduffield/lazygit), gh |
 | Git | [delta](https://dandavison.github.io/delta/)로 보는 diff, [mergiraf](https://mergiraf.org) 구조 병합, 서명 키가 있는 Mac에서만 SSH 커밋 서명 |
 | 언어 | [mise](https://mise.jdx.dev/)로 `mise.lock`에 고정한 버전의 고른 언어 설치, Python을 고르면 [uv](https://docs.astral.sh/uv/)와 [ruff](https://docs.astral.sh/ruff/)도 설치 |
 | AI 에이전트 | Claude Code와 Codex 공통 설정, 상태 표시줄, 고른 MCP 서버 등록 |
