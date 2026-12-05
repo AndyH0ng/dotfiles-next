@@ -1,7 +1,7 @@
 #!/bin/bash
-# Runs on every apply: installs with either agent picked, removes without both, and
-# changes nothing once done. Root files prompt for sudo only when they need to
-# change. CI has no login session.
+# Runs on every apply: installs with an agent and macos.lid-awake picked, removes
+# otherwise, and changes nothing once done. Root files prompt for sudo only when
+# they need to change. CI has no login session.
 set -euo pipefail
 [ -n "${CI:-}" ] && exit 0
 
@@ -10,7 +10,7 @@ guard="$HOME/.local/bin/agent-sleep-guard"
 sudoers=/etc/sudoers.d/agent-sleep-guard
 daemon=/Library/LaunchDaemons/$label-reset.plist
 agent="$HOME/Library/LaunchAgents/$label.plist"
-{{- if .agents }}
+{{- if and .agents (has "lid-awake" .macos) }}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 

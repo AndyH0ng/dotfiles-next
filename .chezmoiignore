@@ -9,5 +9,7 @@ scripts
 {{- end }}
 {{- if not .agents }}
 .local/agent-bin
+{{- end }}
+{{- if not (and .agents (has "lid-awake" .macos)) }}
 .local/bin/agent-sleep-guard
 {{- end }}
