@@ -1,0 +1,10 @@
+#!/bin/bash
+# Turns off telemetry in tools that keep the setting in their own config.
+# Runs again when the list in .chezmoidata/telemetry.toml changes.
+set -euo pipefail
+eval "$(/opt/homebrew/bin/brew shellenv)"
+{{- range .telemetry.commands }}
+if command -v {{ .tool }} >/dev/null 2>&1; then
+  {{ .run }}
+fi
+{{- end }}
