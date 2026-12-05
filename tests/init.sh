@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs `chezmoi init` in throwaway homes and checks the answers it stores
-# against .chezmoidata/choices.toml. Needs chezmoi and jq.
+# against .chezmoidata/choices.toml, then shellchecks every rendered run_ script.
+# Needs chezmoi, jq and shellcheck.
 # shellcheck disable=SC2016 # $data and $q in single quotes are jq variables
 set -u
 src=$(git rev-parse --show-toplevel)
@@ -76,5 +77,20 @@ agents = ["codex"]
 mcp = ["chrome-devtools"]'
 check requires "codex turns on python and chrome-devtools turns on bun" '
   ($data.languages | sort) == ["bun", "node", "python"]'
+
+# Every run_ script must pass shellcheck after rendering with each case's answers.
+for home in "$tmp"/*/; do
+  [ -f "$home/.config/chezmoi/chezmoi.toml" ] || continue
+  for f in "$src"/run_*.tmpl; do
+    [ -e "$f" ] || continue
+    name=$(basename "$home"):$(basename "$f")
+    if HOME="$home" chezmoi execute-template --source "$src" <"$f" | shellcheck -; then
+      echo "ok   $name: shellcheck"
+    else
+      echo "FAIL $name: shellcheck" >&2
+      status=1
+    fi
+  done
+done
 
 exit "$status"

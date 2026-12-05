@@ -9,6 +9,8 @@ for f in .githooks/* tests/*.sh; do
 done
 actionlint || status=1
 zizmor --offline --quiet .github/workflows || status=1
-tests/init.sh || status=1
+for t in tests/*.sh; do
+  "$t" || status=1
+done
 
 exit "$status"
