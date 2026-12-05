@@ -1,0 +1,6 @@
+style = "compact"
+inline_height = 10
+enter_accept = true
+
+[ai]
+enabled = true

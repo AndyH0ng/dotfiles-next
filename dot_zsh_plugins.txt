@@ -1,0 +1,7 @@
+# Register completion paths before compinit; widget plugins follow it.
+zsh-users/zsh-completions kind:fpath path:src
+olets/zsh-abbr kind:fpath path:completions
+~/.config/zsh/completion.zsh
+Aloxaf/fzf-tab
+zsh-users/zsh-autosuggestions
+olets/zsh-abbr
