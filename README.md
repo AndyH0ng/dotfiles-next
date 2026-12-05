@@ -53,7 +53,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --promptDefaults AndyH0ng/d
 |---|---|
 | 셸 | zsh, antidote 플러그인, starship 프롬프트, zsh-patina 문법 강조, atuin 히스토리, zoxide |
 | 터미널 | Ghostty, 고른 폰트와 Pretendard 한글 폰트, tinty로 맞춘 base16-snazzy 테마 |
-| CLI 도구 | eza, bat, fd, ugrep, fzf, jq, xh, lazygit, gh |
+| CLI 도구 | eza, bat, fd, ugrep, ripgrep, fzf, jq, xh, lazygit, gh |
 | Git | delta로 보는 diff, mergiraf 구조 병합, 서명 키가 있는 Mac에서만 SSH 커밋 서명 |
 | 언어 | `mise.lock`에 고정한 버전으로 고른 언어 설치, Python을 고르면 uv와 ruff도 설치 |
 | AI 에이전트 | Claude Code와 Codex 공통 설정, 상태 표시줄, 고른 MCP 서버 등록 |

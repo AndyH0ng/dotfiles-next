@@ -1,15 +1,37 @@
 #!/bin/bash
-# Registers the picked MCP servers with Claude Code. Before files are written,
-# after install-packages: the first `claude` run on a fresh Mac rewrites
+# Registers the picked MCP servers with Claude Code and removes the ones this
+# repo registered that are no longer picked. Before files are written, after
+# install-packages: the first `claude` run on a fresh Mac rewrites
 # ~/.claude/settings.json, and the settings merge must come after it.
 # Codex gets its servers from the config.toml merge instead.
 set -euo pipefail
-{{- if and (has "claude" .agents) .mcp }}
-eval "$(/opt/homebrew/bin/brew shellenv)"
-{{-   range $option := .mcp }}
-{{-     $server := index $.mcp_servers $option }}
+# Homebrew goes last so a claude already on PATH is the one configured.
+PATH="$PATH:/opt/homebrew/bin"
+command -v claude >/dev/null || exit 0
+config="$HOME/.claude.json"
+
+# ours <name> <command> [args...]: the user entry is exactly what this repo registers,
+# with no env of its own, so a personal server under the same name is left alone.
+ours() {
+  local name=$1
+  shift
+  [ -f "$config" ] && jq -e --arg name "$name" \
+    '.mcpServers[$name] | . != null and [.command] + (.args // []) == $ARGS.positional and (.env // {}) == {}' \
+    "$config" --args -- "$@" >/dev/null 2>&1
+}
+{{- $claude := has "claude" .agents }}
+{{- range $option, $server := .mcp_servers }}
+{{-   $cmd := $server.command | quote }}
+{{-   range $server.args }}{{ $cmd = printf "%s %s" $cmd (quote .) }}{{ end }}
+{{-   if and $claude (has $option $.mcp) }}
 # Remove first so changed arguments apply.
 claude mcp remove {{ $server.name | quote }} -s user >/dev/null 2>&1 || true
-claude mcp add {{ $server.name | quote }} -s user -- {{ $server.command | quote }}{{ range $server.args }} {{ . | quote }}{{ end }}
+claude mcp add {{ $server.name | quote }} -s user -- {{ $cmd }}
+{{-   else }}
+# A failed removal must not stop the servers after it; the next change retries.
+if ours {{ $server.name | quote }} {{ $cmd }}; then
+  claude mcp remove {{ $server.name | quote }} -s user >/dev/null \
+    || echo "register-mcp: could not remove {{ $server.name }}" >&2
+fi
 {{-   end }}
 {{- end }}
