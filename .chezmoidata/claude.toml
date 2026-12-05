@@ -1,0 +1,29 @@
+# Keys of ~/.claude/settings.json this repo owns. Plugins, model, autoMode and
+# anything else set on the machine stay as they are. permissions.deny is merged
+# with the local list instead of replacing it.
+[claude.settings]
+"$schema" = "https://json.schemastore.org/claude-code-settings.json"
+theme = "dark-ansi" # terminal colors, which Ghostty takes from theme.toml
+
+[claude.settings.statusLine]
+type = "command"
+command = "~/.claude/statusline.sh"
+padding = 0
+
+[claude.settings.env]
+DISABLE_TELEMETRY = "1"
+DISABLE_ERROR_REPORTING = "1"
+
+[claude.settings.permissions]
+deny = [
+  "Read(~/.ssh/**)",
+  "Read(//**/.env)",
+  "Read(//**/.env.local)",
+  "Read(//**/.env.*.local)",
+  "Bash(git push --force *)",
+  "Bash(git push -f *)",
+  "Bash(git push * --force)",
+  "Bash(git push * -f)",
+  "Bash(git push * --force *)",
+  "Bash(git push * -f *)",
+]

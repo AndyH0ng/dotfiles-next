@@ -1,0 +1,15 @@
+#!/bin/bash
+# Registers the picked MCP servers with Claude Code. Before files are written,
+# after install-packages: the first `claude` run on a fresh Mac rewrites
+# ~/.claude/settings.json, and the settings merge must come after it.
+# Codex gets its servers from the config.toml merge instead.
+set -euo pipefail
+{{- if and (has "claude" .agents) .mcp }}
+eval "$(/opt/homebrew/bin/brew shellenv)"
+{{-   range $option := .mcp }}
+{{-     $server := index $.mcp_servers $option }}
+# Remove first so changed arguments apply.
+claude mcp remove {{ $server.name | quote }} -s user >/dev/null 2>&1 || true
+claude mcp add {{ $server.name | quote }} -s user -- {{ $server.command | quote }}{{ range $server.args }} {{ . | quote }}{{ end }}
+{{-   end }}
+{{- end }}

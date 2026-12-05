@@ -1,0 +1,58 @@
+{{- $p := .theme.palette }}
+palette = 0=#{{ $p.base00 }}
+palette = 1=#{{ $p.base08 }}
+palette = 2=#{{ $p.base0B }}
+palette = 3=#{{ $p.base0A }}
+palette = 4=#{{ $p.base0D }}
+palette = 5=#{{ $p.base0E }}
+palette = 6=#{{ $p.base0C }}
+palette = 7=#{{ $p.base05 }}
+palette = 8=#{{ $p.base03 }}
+palette = 9=#{{ $p.base08 }}
+palette = 10=#{{ $p.base0B }}
+palette = 11=#{{ $p.base0A }}
+palette = 12=#{{ $p.base0D }}
+palette = 13=#{{ $p.base0E }}
+palette = 14=#{{ $p.base0C }}
+palette = 15=#{{ $p.base07 }}
+foreground = #{{ $p.base05 }}
+background = #{{ .theme.background }}
+
+{{- $font := index .fonts.terminal .font }}
+font-family = {{ $font.family }}
+font-family = {{ .fonts.hangul }}
+font-size = {{ .fonts.size }}
+{{- with index $font "style" }}
+font-style = {{ . }}
+{{- end }}
+{{- with index $font "style_italic" }}
+font-style-italic = {{ . }}
+{{- end }}
+
+background-opacity = 0.85
+background-blur = true
+
+cursor-style = block
+cursor-style-blink = false
+
+window-padding-x = 8
+window-padding-y = 6
+window-padding-balance = true
+
+window-colorspace = display-p3
+quit-after-last-window-closed = true
+
+macos-titlebar-style = tabs
+
+notify-on-command-finish = unfocused
+notify-on-command-finish-action = no-bell,notify
+notify-on-command-finish-after = 10s
+
+# ssh-terminfo/ssh-env: remote hosts without xterm-ghostty terminfo; sudo: keep terminfo under sudo
+shell-integration-features = ssh-terminfo,ssh-env,sudo
+
+macos-icon = custom
+macos-custom-icon = ~/.config/ghostty/Terminal.icns
+
+# Optional machine-local overrides.
+config-file = ?config.local
