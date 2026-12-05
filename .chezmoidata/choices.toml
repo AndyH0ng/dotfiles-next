@@ -93,8 +93,10 @@ wblock = "wBlock"
 key = "macos"
 type = "multi"
 prompt = "macOS tweaks"
-options = ["defaults", "capslock-hangul"]
+options = ["defaults", "capslock-hangul", "lid-awake"]
 default = []
 [questions.labels]
 defaults = "Key repeat and Finder defaults"
 capslock-hangul = "Caps Lock switches input source"
+# Needs an agent. Installs a sudoers rule and a LaunchDaemon.
+lid-awake = "Agents keep working with the lid closed"
