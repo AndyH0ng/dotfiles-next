@@ -10,8 +10,6 @@ reviews:
   collapse_walkthrough: false
   auto_review:
     enabled: true
-    # Review once when a PR opens or leaves draft. Ask again with @coderabbitai review.
-    auto_incremental_review: false
     drafts: false
     base_branches:
       - "main"
