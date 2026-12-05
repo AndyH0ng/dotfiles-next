@@ -13,11 +13,11 @@
 {{- $key := joinPath .chezmoi.homeDir ".ssh/id_ed25519_signing.pub" }}
 {{- if stat $key }}
 [user]
-	signingKey = {{ $key }}
+	signingKey = {{ $key | quote }}
 [gpg]
 	format = ssh
 [gpg "ssh"]
-	allowedSignersFile = {{ joinPath .chezmoi.homeDir ".ssh/allowed_signers" }}
+	allowedSignersFile = {{ joinPath .chezmoi.homeDir ".ssh/allowed_signers" | quote }}
 [commit]
 	gpgSign = true
 {{- end }}
