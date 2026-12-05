@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "ko-KR"
+early_access: false
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "main"
+  path_filters:
+    - "!**/mise.lock"
+    - "!**/*.icns"
+  path_instructions:
+    - path: "**/*.tmpl"
+      instructions: |
+        chezmoi 템플릿이에요. 렌더링한 결과를 기준으로 검토해 주세요.
+        선택지를 꺼도 렌더링이 깨지지 않는지, 공백 제거 구문 때문에 줄이 붙지 않는지 확인해 주세요.
+    - path: "{.githooks/**,**/run_*,**/executable_*}"
+      instructions: |
+        macOS에서 도는 셸 스크립트예요. 이식성, 따옴표 처리, 실패 시 중단 여부를 확인해 주세요.
+        같은 스크립트를 다시 실행해도 결과가 같아야 해요.
+    - path: ".chezmoidata/**"
+      instructions: |
+        init 선택지와 설정값이 모이는 곳이에요. 선택지 사이의 의존 관계가 빠지지 않았는지 확인해 주세요.
+    - path: "**"
+      instructions: |
+        공개 저장소예요. 토큰, 계정 정보, 프로젝트 신뢰 설정, 특정 기기에만 맞는 값이 들어가면 지적해 주세요.
+    - path: "**/*.md"
+      instructions: |
+        한국어 문서는 해요체로 써요. 괄호나 대시로 부연 설명을 단 문장이 있으면 지적해 주세요.
+chat:
+  auto_reply: true

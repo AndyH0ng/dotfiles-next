@@ -1,0 +1,12 @@
+#!/bin/sh
+# Checks one commit or PR title against Conventional Commits.
+# Used by the commit-msg hook and the pr-title workflow.
+title=$1
+types='feat|fix|refactor|docs|ci|chore|test|revert'
+if printf '%s\n' "$title" | grep -Eq "^(${types})(\([a-z0-9-]+\))?!?: .+"; then
+  exit 0
+fi
+echo "Title must follow Conventional Commits, e.g. 'feat(zsh): 프롬프트 추가'." >&2
+echo "Allowed types: ${types}" >&2
+echo "Got: ${title}" >&2
+exit 1
