@@ -11,10 +11,7 @@ command -v gh >/dev/null || exit 0
 if gh auth status >/dev/null 2>&1; then
   installed=$(gh extension list 2>/dev/null || true)
 {{-   range .gh_extensions }}
-{{-     $name := base .repo | trimPrefix "gh-" }}
-  if ! awk -F '\t' -v repo={{ .repo | quote }} -v version={{ .version | quote }} \
-    '$2 == repo && $3 == version { found = 1 } END { exit !found }' <<<"$installed"; then
-    gh extension remove {{ $name | quote }} >/dev/null 2>&1 || true
+  if ! awk -F '\t' -v repo={{ .repo | quote }} '$2 == repo { found = 1 } END { exit !found }' <<<"$installed"; then
     gh extension install {{ .repo | quote }} --pin {{ .version | quote }}
   fi
 {{-   end }}
@@ -24,9 +21,9 @@ fi
 {{-   range $skill := .agent_skills }}
 {{-     range $agent, $dir := dict "claude" ".claude/skills" "codex" ".agents/skills" }}
 {{-       if has $agent $.agents }}
-if ! grep -Fqs "github-ref: refs/tags/{{ $skill.version }}" "$HOME/{{ $dir }}/{{ $skill.skill }}/SKILL.md"; then
+if [ ! -e "$HOME/{{ $dir }}/{{ $skill.skill }}/SKILL.md" ]; then
   gh skill install {{ $skill.repo | quote }} {{ $skill.skill | quote }} --pin {{ $skill.version | quote }} \
-    --agent {{ if eq $agent "claude" }}claude-code{{ else }}codex{{ end }} --scope user --force >/dev/null
+    --agent {{ if eq $agent "claude" }}claude-code{{ else }}codex{{ end }} --scope user >/dev/null
 fi
 {{-       end }}
 {{-     end }}

@@ -65,7 +65,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --promptDefaults AndyH0ng/d
 
 에이전트가 PR을 쌓고 리뷰 스레드를 처리할 수 있게 gh 확장 두 개와 gh-stack 스킬을 설치해요. 버전은 [gh.toml](.chezmoidata/gh.toml)에 고정해요.
 
-- gh-stack으로 앞 PR에 기대는 PR을 쌓고, 앞 PR이 머지되면 나머지를 rebase해서 다시 올려요. Claude Code는 확인 없이 `gh stack push`, `sync`, `submit`을 실행할 수 있어요. 이 명령은 `--force-with-lease`로만 브랜치를 덮어써요.
+- gh-stack으로 앞 PR에 기대는 PR을 쌓고, 앞 PR이 머지되면 나머지를 rebase해서 다시 올려요.
 - gh-pr-review로 리뷰 스레드를 JSON으로 읽고, 답하고, 해결 처리해요.
 
 gh 확장은 gh에 로그인해야 설치돼요. 처음 적용할 때 로그인하지 않았으면 로그인한 뒤 다시 적용하세요.

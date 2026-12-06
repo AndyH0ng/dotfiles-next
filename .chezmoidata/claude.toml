@@ -1,6 +1,6 @@
 # Keys of ~/.claude/settings.json this repo owns. Plugins, model, autoMode and
-# anything else set on the machine stay as they are. permissions.allow and
-# permissions.deny are merged with the local lists instead of replacing them.
+# anything else set on the machine stay as they are. permissions.deny is merged
+# with the local list instead of replacing it.
 [claude.settings]
 "$schema" = "https://json.schemastore.org/claude-code-settings.json"
 theme = "dark-ansi" # terminal colors, which Ghostty takes from theme.toml
@@ -15,12 +15,6 @@ DISABLE_TELEMETRY = "1"
 DISABLE_ERROR_REPORTING = "1"
 
 [claude.settings.permissions]
-# gh stack rewrites stacked branches with --force-with-lease, never a plain force.
-allow = [
-  "Bash(gh stack push*)",
-  "Bash(gh stack sync*)",
-  "Bash(gh stack submit*)",
-]
 deny = [
   "Read(~/.ssh/**)",
   "Read(//**/.env)",

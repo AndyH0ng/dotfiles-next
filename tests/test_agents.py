@@ -142,10 +142,7 @@ class ClaudeSettingsTests(unittest.TestCase):
         self.assertEqual(result["theme"], managed["theme"])
         self.assertEqual(result["env"]["LOCAL"], "1")
         self.assertEqual(result["env"]["DISABLE_TELEMETRY"], "1")
-        self.assertEqual(
-            result["permissions"]["allow"],
-            ["Bash(ls)", *managed["permissions"]["allow"]],
-        )
+        self.assertEqual(result["permissions"]["allow"], ["Bash(ls)"])
         self.assertEqual(
             result["permissions"]["deny"],
             ["Read(~/secret)", *managed["permissions"]["deny"]],
@@ -305,15 +302,13 @@ class GhToolsTests(unittest.TestCase):
         self.assertTrue(any("--agent claude-code" in call for call in skills))
         self.assertTrue(any("--agent codex" in call for call in skills))
 
-    def test_installs_missing_and_replaces_other_versions(self):
+    def test_installs_only_missing_extensions(self):
         listed = "gh stack\\tgithub/gh-stack\\tv0.0.1\\n"
         calls, _ = self.run_script(["claude"], logged_in=True, extensions=listed)
-        for extension in DATA["gh_extensions"]:
-            self.assertIn(
-                f"extension install {extension['repo']} --pin {extension['version']}",
-                calls,
-            )
-        self.assertIn("extension remove stack", calls)
+        installs = [call for call in calls if call.startswith("extension install")]
+        self.assertEqual(
+            installs, ["extension install agynio/gh-pr-review --pin v1.6.2"]
+        )
 
     def test_pinned_versions_are_left_alone(self):
         listed = "".join(
