@@ -54,12 +54,26 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --promptDefaults AndyH0ng/d
 |---|---|
 | 셸 | zsh, [antidote](https://antidote.sh/) 플러그인, [starship](https://starship.rs/) 프롬프트, [zsh-patina](https://github.com/michel-kraemer/zsh-patina) 문법 강조, [atuin](https://atuin.sh/) 히스토리, [zoxide](https://github.com/ajeetdsouza/zoxide), 첫 프롬프트를 먼저 띄우는 [zsh-defer](https://github.com/romkatv/zsh-defer) |
 | 터미널 | Ghostty, 고른 폰트와 Pretendard 한글 폰트, [tinty](https://github.com/tinted-theming/tinty)로 맞춘 [base16-snazzy](https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/snazzy.yaml) 테마 |
-| CLI 도구 | [eza](https://eza.rocks), [bat](https://github.com/sharkdp/bat), [fd](https://github.com/sharkdp/fd), [ugrep](https://ugrep.com/), [fzf](https://junegunn.github.io/fzf/), jq, [xh](https://github.com/ducaale/xh), [lazygit](https://github.com/jesseduffield/lazygit), gh |
+| CLI 도구 | [eza](https://eza.rocks), [bat](https://github.com/sharkdp/bat), [fd](https://github.com/sharkdp/fd), [ugrep](https://ugrep.com/), [ripgrep](https://github.com/BurntSushi/ripgrep), [ast-grep](https://ast-grep.github.io/), [yq](https://github.com/mikefarah/yq), [fzf](https://junegunn.github.io/fzf/), jq, [xh](https://github.com/ducaale/xh), [lazygit](https://github.com/jesseduffield/lazygit), gh |
 | Git | [delta](https://dandavison.github.io/delta/)로 보는 diff, [mergiraf](https://mergiraf.org) 구조 병합, 서명 키가 있는 Mac에서만 SSH 커밋 서명 |
 | 언어 | [mise](https://mise.jdx.dev/)로 `mise.lock`에 고정한 버전의 고른 언어 설치, Python을 고르면 [uv](https://docs.astral.sh/uv/)와 [ruff](https://docs.astral.sh/ruff/)도 설치 |
-| AI 에이전트 | Claude Code와 Codex 공통 설정, 상태 표시줄, 고른 MCP 서버 등록 |
+| AI 에이전트 | Claude Code와 Codex 공통 설정, 상태 표시줄, 고른 MCP 서버 등록, [gh-stack](https://github.com/github/gh-stack)과 [gh-pr-review](https://github.com/agynio/gh-pr-review) 확장, gh-stack 스킬 |
 | 개인정보 | Homebrew, gh와 여러 CLI 도구의 사용 통계 전송 끄기 |
 | macOS | 키 반복 속도, 자동 고침 끄기, Finder 경로 막대, `.DS_Store` 만들지 않기 |
+
+### AI 에이전트용 gh 도구
+
+에이전트가 PR을 쌓고 리뷰 스레드를 처리할 수 있게 gh 확장 두 개와 gh-stack 스킬을 설치해요. 버전은 [gh.toml](.chezmoidata/gh.toml)에 고정해요.
+
+- gh-stack으로 앞 PR에 기대는 PR을 쌓고, 앞 PR이 머지되면 나머지를 rebase해서 다시 올려요.
+- gh-pr-review로 리뷰 스레드를 JSON으로 읽고, 답하고, 해결 처리해요.
+
+gh 확장은 gh에 로그인해야 설치돼요. 처음 적용할 때 로그인하지 않았으면 로그인한 뒤 다시 적용하세요.
+
+```sh
+gh auth login
+chezmoi apply
+```
 
 ### AI 에이전트 안전장치
 
