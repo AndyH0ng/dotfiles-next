@@ -35,25 +35,44 @@ if [ "${1:-}" = --check ]; then working; exit $?; fi
 grace_min=${AGENT_SLEEP_GUARD_GRACE_MIN:-5}
 batt_floor=${AGENT_SLEEP_GUARD_BATT_FLOOR:-30}
 sudo -n -l /usr/bin/pmset -a disablesleep 1 >/dev/null 2>&1 || exit 0
-state="${XDG_STATE_HOME:-$HOME/.local/state}/agent-sleep-guard"
+# Fixed, not XDG: the installer bakes this path into the boot reset.
+state="$HOME/.local/state/agent-sleep-guard"
 mkdir -p "$state"
 now=$(date +%s)
 
-# written as `disablesleep`, read back as `SleepDisabled`
-held() { [ "$(pmset -g | awk '$1 == "SleepDisabled" { print $2 }')" = 1 ]; }
+# sleep_state: prints on or off, or fails when pmset can't tell. A failed read
+# must never count as off, or the marker of a live hold would be dropped. pmset
+# exits 0 even when a write fails, so every write is checked by reading back.
+# Written as `disablesleep`, read back as `SleepDisabled`.
+sleep_state() {
+  pmset -g | awk '$1 == "SleepDisabled" { print ($2 == 1 ? "on" : "off"); found = 1 }
+    END { exit !found }'
+}
+
+last_working() {
+  local t
+  t=$(cat "$state/last-working" 2>/dev/null)
+  case $t in '' | *[!0-9]*) echo 0 ;; *) echo "$t" ;; esac
+}
 
 # Once, like the installer: a guard from before the marker may hold sleep off.
-if [ ! -e "$state/marks-holds" ]; then
-  if [ -e "$state/last-working" ] && [ ! -e "$state/held" ] && held; then : >"$state/held"; fi
+# It released within grace + 30s of the last work, so only a recent hold is its.
+if [ ! -e "$state/marks-holds" ] && cur=$(sleep_state); then
+  if [ "$cur" = on ] && [ ! -e "$state/held" ] && [ $((now - $(last_working))) -lt 600 ]; then
+    : >"$state/held"
+  fi
   : >"$state/marks-holds"
 fi
 
 hold() {
+  local cur
+  cur=$(sleep_state) || return 0
   # Already on: either ours, or set by hand and not ours to take over.
-  held && return 0
+  [ "$cur" = on ] && return 0
   # Mark first, so a crash between the two leaves the boot reset a hold to clear.
   : >"$state/held" || return 1
-  if sudo -n /usr/bin/pmset -a disablesleep 1; then
+  sudo -n /usr/bin/pmset -a disablesleep 1
+  if [ "$(sleep_state)" = on ]; then
     echo "$(date '+%F %T') disablesleep=1: $1"
   else
     rm -f "$state/held"
@@ -61,10 +80,12 @@ hold() {
 }
 
 release() {
+  local cur
   [ -e "$state/held" ] || return 0
-  if ! held; then
+  cur=$(sleep_state) || return 0
+  if [ "$cur" = off ]; then
     rm -f "$state/held"
-  elif sudo -n /usr/bin/pmset -a disablesleep 0; then
+  elif sudo -n /usr/bin/pmset -a disablesleep 0 && [ "$(sleep_state)" = off ]; then
     rm -f "$state/held"
     echo "$(date '+%F %T') disablesleep=0: $1"
   fi
@@ -75,7 +96,7 @@ if working; then
   last=$now
   echo "$now" >"$state/last-working" || echo "cannot write $state/last-working" >&2
 else
-  last=$(cat "$state/last-working" 2>/dev/null || echo 0)
+  last=$(last_working)
 fi
 batt=$(pmset -g batt)
 pct=$(printf '%s' "$batt" | grep -o '[0-9]*%' | tr -d %)

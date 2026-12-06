@@ -11,16 +11,31 @@ sudoers=/etc/sudoers.d/agent-sleep-guard
 daemon=/Library/LaunchDaemons/$label-reset.plist
 agent="$HOME/Library/LaunchAgents/$label.plist"
 # The guard marks a hold it took here; the boot reset and cleanup clear only those.
-state="${XDG_STATE_HOME:-$HOME/.local/state}/agent-sleep-guard"
+# Fixed, not XDG, so install, guard and removal always agree on it.
+state="$HOME/.local/state/agent-sleep-guard"
 marker="$state/held"
-held() { [ "$(pmset -g | awk '$1 == "SleepDisabled" { print $2 }')" = 1 ]; }
+# The path goes into a root LaunchDaemon; refuse anything that needs quoting.
+case $marker in
+  *[!A-Za-z0-9/._-]*) echo "agent-sleep-guard: unsupported home path $HOME" >&2; exit 1 ;;
+esac
+# sleep_state: prints on or off, or fails when pmset can't tell. A failed read
+# never counts as off, so the marker and recovery files stay for a retry. pmset
+# exits 0 even when a write fails, so writes are checked by reading back.
+sleep_state() {
+  pmset -g | awk '$1 == "SleepDisabled" { print ($2 == 1 ? "on" : "off"); found = 1 }
+    END { exit !found }'
+}
 # as_root <cmd>: cached or passwordless sudo, otherwise a prompt in a terminal.
 as_root() { sudo -n "$@" 2>/dev/null || { [ -t 0 ] && sudo "$@"; }; }
 
-# Once: a guard from before the marker existed may hold sleep off right now. Claim
-# that hold so it is released instead of staying on for good.
-if [ -e "$state/last-working" ] && [ ! -e "$state/marks-holds" ]; then
-  if [ ! -e "$marker" ] && held; then : >"$marker"; fi
+# Once: a guard from before the marker existed may hold sleep off right now. It
+# released within grace + 30s of the last work, so claim only a recent hold.
+if [ -e "$state/last-working" ] && [ ! -e "$state/marks-holds" ] && cur=$(sleep_state); then
+  last=$(cat "$state/last-working" 2>/dev/null || true)
+  case $last in '' | *[!0-9]*) last=0 ;; esac
+  if [ "$cur" = on ] && [ ! -e "$marker" ] && [ $(($(date +%s) - last)) -lt 600 ]; then
+    : >"$marker"
+  fi
   : >"$state/marks-holds"
 fi
 {{- if and .agents (has "lid-awake" .macos) }}
@@ -37,7 +52,11 @@ cat >"$tmp/daemon" <<EOF
 <dict>
   <key>Label</key><string>$label-reset</string>
   <key>ProgramArguments</key>
-  <array><string>/bin/sh</string><string>-c</string><string>if [ -e '$marker' ]; then /usr/bin/pmset -a disablesleep 0; rm -f '$marker'; fi</string></array>
+  <array>
+    <string>/bin/sh</string><string>-c</string>
+    <string>[ -e "\$1" ] || exit 0; /usr/bin/pmset -a disablesleep 0; /usr/bin/pmset -g | /usr/bin/awk '\$1 == "SleepDisabled" { off = \$2 == 0 } END { exit !off }' &amp;&amp; rm -f "\$1"</string>
+    <string>agent-sleep-guard-reset</string><string>$marker</string>
+  </array>
   <key>RunAtLoad</key><true/>
 </dict>
 </plist>
@@ -52,8 +71,6 @@ cat >"$tmp/agent" <<EOF
   <key>ProgramArguments</key><array><string>$guard</string></array>
   <key>StartInterval</key><integer>30</integer>
   <key>RunAtLoad</key><true/>
-  <key>EnvironmentVariables</key>
-  <dict><key>XDG_STATE_HOME</key><string>${state%/agent-sleep-guard}</string></dict>
   <key>StandardOutPath</key><string>$HOME/Library/Logs/agent-sleep-guard.log</string>
   <key>StandardErrorPath</key><string>$HOME/Library/Logs/agent-sleep-guard.log</string>
 </dict>
@@ -84,10 +101,10 @@ fi
 rm -f "$agent" "$guard"
 
 # Release only a hold the guard took; a disablesleep set by hand stays on.
-if [ -e "$marker" ]; then
-  if ! held; then
+if [ -e "$marker" ] && cur=$(sleep_state); then
+  if [ "$cur" = off ]; then
     rm -f "$marker"
-  elif as_root /usr/bin/pmset -a disablesleep 0; then
+  elif as_root /usr/bin/pmset -a disablesleep 0 && [ "$(sleep_state)" = off ]; then
     rm -f "$marker"
   fi
 fi
