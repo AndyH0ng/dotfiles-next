@@ -23,8 +23,6 @@ eval "$(atuin init zsh)"
 # ---- aliases ----
 alias ll='eza -l --icons --group-directories-first'
 alias la='eza -la --icons --group-directories-first'
-alias grep='ugrep -G --ignore-files --hidden -I --exclude-dir=.git'
-alias find='bfs -regextype findutils-default'
 
 # ---- history ----
 HISTFILE=~/.zsh_history
