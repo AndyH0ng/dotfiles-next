@@ -86,10 +86,25 @@ macOS 기본 Caps Lock 전환은 키를 뗄 때 입력 소스가 바뀌어서, �
 chezmoi update
 ```
 
-설치 질문에 다시 답하려면 `--prompt`를 붙여 init을 실행하세요. 바뀐 답에 맞게 패키지를 설치하고 설정을 다시 써요.
+선택지를 더 켜려면 `--prompt`를 붙여 init을 실행하세요. 전에 고른 답이 기본값으로 나오고, 새로 켠 것을 설치하고 설정해요.
 
 ```sh
 chezmoi init --prompt --apply
+```
+
+이 저장소는 새 Mac을 처음 갖추는 용도라서 끈 선택지를 지우지 않아요. 앱, 언어, macOS 설정처럼 끈 기능도 그대로 남아요. 지우고 싶으면 아래 명령을 쓰세요.
+
+| 끈 선택지 | 지우는 방법 |
+|---|---|
+| MCP 서버 | Claude Code는 `claude mcp remove <이름> -s user`를 실행하세요. Codex는 `~/.codex/config.toml`에서 해당 `[mcp_servers.<이름>]`을 지우세요. |
+| Caps Lock 한영 전환 | `~/.local/bin/hangul-capslock uninstall`을 실행하세요. |
+| 덮개를 닫아도 에이전트 작업 계속 | 아래 명령을 실행하세요. |
+
+```sh
+launchctl bootout "gui/$(id -u)/local.agent-sleep-guard"
+rm ~/Library/LaunchAgents/local.agent-sleep-guard.plist ~/.local/bin/agent-sleep-guard
+sudo pmset -a disablesleep 0 && pmset -g | grep -Eq 'SleepDisabled[[:space:]]+0$' \
+  && sudo rm /etc/sudoers.d/agent-sleep-guard /Library/LaunchDaemons/local.agent-sleep-guard-reset.plist
 ```
 
 `~/.claude/CLAUDE.md`와 `~/.codex/AGENTS.md`에서는 `dotfiles:agent-instructions` 표시 사이만 이 저장소가 관리해요. 표시 밖에 쓴 개인 지침은 적용해도 그대로 남아요. `~/.claude/settings.json`에는 공통 키만 합치고, 플러그인과 모델 같은 개인 설정은 건드리지 않아요.

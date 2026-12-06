@@ -1,15 +1,12 @@
 #!/bin/bash
-# Maps Caps Lock to 한/영 switching when "capslock-hangul" is picked, and
-# removes the mapping when it is turned off.
+# Maps Caps Lock to 한/영 switching when "capslock-hangul" is picked. Turning
+# it off later keeps the mapping; `hangul-capslock uninstall` removes it.
 # picked: {{ has "capslock-hangul" .macos }}
 # script: {{ include "dot_local/bin/executable_hangul-capslock" | sha256sum }}
 set -euo pipefail
 # CI has no login session.
-[ -n "${CI:-}" ] && exit 0
+# An if, not &&: as the last command a false test would fail the script.
+if [ -n "${CI:-}" ]; then exit 0; fi
 {{- if has "capslock-hangul" .macos }}
 "$HOME/.local/bin/hangul-capslock" install
-{{- else }}
-if [ -e "$HOME/Library/LaunchAgents/local.hangul-capslock.plist" ]; then
-  "$HOME/.local/bin/hangul-capslock" uninstall
-fi
 {{- end }}

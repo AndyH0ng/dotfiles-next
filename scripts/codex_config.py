@@ -41,21 +41,17 @@ def render(current, data):
         defaults["sandbox_workspace_write"] = sandbox
     merge(doc, defaults)
     servers = doc.get("mcp_servers", {})
-    for option, server in data["mcp_servers"].items():
+    # Adds the picked servers only; one turned off later stays as it is.
+    for option in data["mcp"]:
+        server = data["mcp_servers"][option]
         name = server["name"]
         spec = {key: value for key, value in server.items() if key != "name"}
-        if option in data["mcp"]:
-            if "url" in servers.get(name, {}):
-                # An HTTP server under the same name is personal; Codex rejects
-                # an entry with both url and command.
-                print(f"codex-config: kept the HTTP MCP server {name}", file=sys.stderr)
-                continue
-            merge(doc, {"mcp_servers": {name: {**spec, "enabled": True}}})
-        elif name in servers and all(
-            servers[name].get(key) == value for key, value in spec.items()
-        ):
-            # Disable only our transport; preserve personal MCPs and credentials.
-            servers[name]["enabled"] = False
+        if "url" in servers.get(name, {}):
+            # An HTTP server under the same name is personal; Codex rejects
+            # an entry with both url and command.
+            print(f"codex-config: kept the HTTP MCP server {name}", file=sys.stderr)
+            continue
+        merge(doc, {"mcp_servers": {name: {**spec, "enabled": True}}})
     return tomlkit.dumps(doc)
 
 
