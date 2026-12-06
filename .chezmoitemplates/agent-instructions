@@ -7,10 +7,6 @@ cat >"$tmp/body" <<'DOTFILES_AGENT_INSTRUCTIONS'
 {{ .agent_instructions | trimSuffix "\n" }}
 DOTFILES_AGENT_INSTRUCTIONS
 
-# Migrate the unmarked initial defaults without duplicating them.
-if cmp -s "$tmp/current" "$tmp/body"; then
-  : >"$tmp/current"
-fi
 if ! awk '
   $0 == "<!-- dotfiles:agent-instructions:start -->" {
     if (inside || seen) exit 1

@@ -1,16 +1,18 @@
 #!/bin/bash
-# Runs on every apply: installs with an agent and macos.lid-awake picked, removes
-# otherwise, and changes nothing once done. Root files prompt for sudo only when
-# they need to change. CI has no login session.
+# Runs on every apply: installs with an agent and macos.lid-awake picked, and
+# changes nothing once done. Root files prompt for sudo only when they need to
+# change. Turning it off later keeps it; README says how to remove it. CI has
+# no login session.
 set -euo pipefail
-[ -n "${CI:-}" ] && exit 0
+# An if, not &&: as the last command a false test would fail the script.
+if [ -n "${CI:-}" ]; then exit 0; fi
+{{- if and .agents (has "lid-awake" .macos) }}
 
 label=local.agent-sleep-guard
 guard="$HOME/.local/bin/agent-sleep-guard"
 sudoers=/etc/sudoers.d/agent-sleep-guard
 daemon=/Library/LaunchDaemons/$label-reset.plist
 agent="$HOME/Library/LaunchAgents/$label.plist"
-{{- if and .agents (has "lid-awake" .macos) }}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -60,23 +62,5 @@ if ! cmp -s "$tmp/agent" "$agent" || ! launchctl print "gui/$(id -u)/$label" >/d
   cp "$tmp/agent" "$agent"
   launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
   launchctl bootstrap "gui/$(id -u)" "$agent"
-fi
-{{- else }}
-
-if launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1; then
-  launchctl bootout "gui/$(id -u)/$label"
-fi
-rm -f "$agent" "$guard"
-
-if [ -e "$sudoers" ] || [ -e "$daemon" ]; then
-  # release a hold the guard may have left, while the sudoers entry still allows it
-  sudo -n /usr/bin/pmset -a disablesleep 0 2>/dev/null || true
-  if [ ! -t 0 ]; then
-    echo "agent-sleep-guard: skipped root cleanup (needs sudo; rerun chezmoi apply in a terminal)" >&2
-  else
-    # Keep the recovery files until sleep is restored, so the next apply retries.
-    sudo /usr/bin/pmset -a disablesleep 0
-    sudo rm -f "$sudoers" "$daemon"
-  fi
 fi
 {{- end }}
