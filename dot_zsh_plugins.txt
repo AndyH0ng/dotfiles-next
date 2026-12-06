@@ -4,4 +4,6 @@ olets/zsh-abbr kind:fpath path:completions
 ~/.config/zsh/completion.zsh
 Aloxaf/fzf-tab
 zsh-users/zsh-autosuggestions
-olets/zsh-abbr
+# The editing initializer loads abbr on idle, or immediately on its first use.
+olets/zsh-abbr kind:clone
+romkatv/zsh-defer
