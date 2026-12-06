@@ -306,8 +306,11 @@ class GhToolsTests(unittest.TestCase):
         listed = "gh stack\\tgithub/gh-stack\\tv0.0.1\\n"
         calls, _ = self.run_script(["claude"], logged_in=True, extensions=listed)
         installs = [call for call in calls if call.startswith("extension install")]
+        (review,) = [
+            e for e in DATA["gh_extensions"] if e["repo"] == "agynio/gh-pr-review"
+        ]
         self.assertEqual(
-            installs, ["extension install agynio/gh-pr-review --pin v1.6.2"]
+            installs, [f"extension install {review['repo']} --pin {review['version']}"]
         )
 
     def test_pinned_versions_are_left_alone(self):
