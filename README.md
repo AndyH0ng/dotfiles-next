@@ -72,7 +72,9 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --promptDefaults AndyH0ng/d
 
 에이전트가 작업하는 동안에는 덮개를 닫아도 Mac이 잠들지 않아요. 전원에 연결하지 않은 채 배터리가 30% 아래로 떨어지면 다시 잠들 수 있게 풀어요.
 
-시스템 설정을 바꾸기 때문에 처음 적용할 때 sudo 암호를 물어요. `pmset disablesleep`을 바꿀 수 있는 sudoers 규칙과, 부팅할 때 이 값을 0으로 되돌리는 LaunchDaemon을 설치해요. 직접 `pmset disablesleep`을 켜 두고 쓴다면 이 옵션을 고르지 마세요. 작업이 끝나면 가드가 값을 0으로 되돌려요.
+시스템 설정을 바꾸기 때문에 처음 적용할 때 sudo 암호를 물어요. `pmset disablesleep`을 바꿀 수 있는 sudoers 규칙과, 가드가 막아 둔 잠자기를 부팅할 때 되돌리는 LaunchDaemon을 설치해요. 가드는 자기가 막은 잠자기만 되돌려요. 직접 켜 둔 `pmset disablesleep`은 작업이 끝나거나 옵션을 꺼도 그대로 남아요.
+
+옵션을 끄면 시스템 파일을 지워요. 터미널이 아닌 곳에서 적용해 sudo를 쓸 수 없으면 남은 파일을 알려 주고, 터미널에서 다시 적용할 때 지워요.
 
 ### Caps Lock 한영 전환
 

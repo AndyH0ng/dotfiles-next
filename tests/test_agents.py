@@ -292,7 +292,7 @@ class SleepGuardTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0 if active else 1)
                 self.assertEqual(result.stdout, "")
 
-    def test_battery_grace_and_release(self):
+    def guard_env(self):
         self.mock(
             {
                 "pmset": """#!/bin/sh
@@ -306,45 +306,173 @@ esac
                 "sudo": """#!/bin/sh
 [ "$2" = -l ] && exit 0
 printf '%s\\n' "$*" >> "$SUDO_LOG"
+exit "${SUDO_STATUS:-0}"
 """,
             }
         )
-        state = self.temp / "state"
-        log = self.temp / "sudo.log"
-        env = {
+        self.state = self.temp / "state/agent-sleep-guard"
+        self.log = self.temp / "sudo.log"
+        self.log.write_text("")
+        return {
             **os.environ,
             "PATH": f"{self.bin}:/usr/bin:/bin",
-            "XDG_STATE_HOME": str(state),
-            "SUDO_LOG": str(log),
+            "XDG_STATE_HOME": str(self.temp / "state"),
+            "SUDO_LOG": str(self.log),
             "ASSERTIONS": 'pid 123(codex): [0x1] PreventUserIdleSystemSleep named: "Codex"',
             "BATTERY": "Now drawing from 'AC Power' 80%",
             "HELD": "0",
         }
 
-        def run():
-            subprocess.run(
-                self.guard, env=env, check=True, capture_output=True, text=True
-            )
+    def run_guard(self, env):
+        subprocess.run(self.guard, env=env, check=True, capture_output=True, text=True)
 
-        run()
-        self.assertIn("disablesleep 1", log.read_text())
+    def test_battery_grace_and_release(self):
+        env = self.guard_env()
+        self.run_guard(env)
+        self.assertIn("disablesleep 1", self.log.read_text())
+        self.assertTrue((self.state / "held").exists())
         # An idle client within the grace period keeps the hold.
-        log.write_text("")
+        self.log.write_text("")
         env.update(ASSERTIONS="", HELD="1")
-        run()
-        self.assertEqual(log.read_text(), "")
+        self.run_guard(env)
+        self.assertEqual(self.log.read_text(), "")
         # Expired grace releases the hold, including after a crashed client.
-        (state / "agent-sleep-guard/last-working").write_text("0")
-        run()
-        self.assertIn("disablesleep 0", log.read_text())
+        (self.state / "last-working").write_text("0")
+        self.run_guard(env)
+        self.assertIn("disablesleep 0", self.log.read_text())
+        self.assertFalse((self.state / "held").exists())
         # Low battery wins even while an agent is working.
-        log.write_text("")
+        (self.state / "held").touch()
+        self.log.write_text("")
         env.update(
             ASSERTIONS="pid 123(codex): [0x1] PreventUserIdleSystemSleep",
             BATTERY="Now drawing from 'Battery Power' 20%",
         )
-        run()
-        self.assertIn("disablesleep 0", log.read_text())
+        self.run_guard(env)
+        self.assertIn("disablesleep 0", self.log.read_text())
+
+    def test_hold_set_by_hand_is_left_alone(self):
+        env = self.guard_env()
+        self.state.mkdir(parents=True)
+        (self.state / "marks-holds").touch()
+        env.update(HELD="1")
+        self.run_guard(env)
+        self.assertFalse((self.state / "held").exists())
+        env.update(ASSERTIONS="")
+        (self.state / "last-working").write_text("0")
+        self.run_guard(env)
+        self.assertEqual(self.log.read_text(), "")
+
+    def test_hold_from_an_older_guard_is_claimed_once(self):
+        env = self.guard_env()
+        self.state.mkdir(parents=True)
+        (self.state / "last-working").write_text("0")
+        env.update(ASSERTIONS="", HELD="1")
+        self.run_guard(env)
+        self.assertIn("disablesleep 0", self.log.read_text())
+        self.assertTrue((self.state / "marks-holds").exists())
+
+    def test_failed_hold_leaves_no_marker(self):
+        env = self.guard_env()
+        env.update(SUDO_STATUS="1")
+        self.run_guard(env)
+        self.assertFalse((self.state / "held").exists())
+
+
+class SleepGuardRemovalTests(unittest.TestCase):
+    """Runs the rendered removal branch with root paths moved into a temp dir."""
+
+    def run_removal(self, held, marked, cached):
+        with tempfile.TemporaryDirectory(prefix="dotfiles-guard-") as temp:
+            temp = Path(temp)
+            config = temp / "chezmoi.toml"
+            config.write_text("[data]\nagents = []\nmacos = []\n")
+            script = subprocess.check_output(
+                [
+                    "chezmoi",
+                    "execute-template",
+                    "--source",
+                    str(ROOT),
+                    "--config",
+                    str(config),
+                ],
+                input=(ROOT / "run_after_agent-sleep-guard.sh.tmpl").read_text(),
+                text=True,
+                env={**os.environ, "HOME": str(temp)},
+            )
+            root = temp / "root"
+            root.mkdir()
+            script = script.replace("/etc/sudoers.d/", f"{root}/").replace(
+                "/Library/LaunchDaemons/", f"{root}/"
+            )
+            sudoers = root / "agent-sleep-guard"
+            daemon = root / "local.agent-sleep-guard-reset.plist"
+            sudoers.touch()
+            daemon.touch()
+            state = temp / ".local/state/agent-sleep-guard"
+            state.mkdir(parents=True)
+            (state / "marks-holds").touch()
+            if marked:
+                (state / "held").touch()
+            bin_dir = temp / "bin"
+            bin_dir.mkdir()
+            for name, body in {
+                "launchctl": "#!/bin/sh\nexit 1\n",
+                "pmset": '#!/bin/sh\necho "SleepDisabled $HELD"\n',
+                # The sudoers rule allows pmset; anything else needs cached credentials.
+                "sudo": """#!/bin/sh
+[ "$1" = -n ] && shift
+case "$1" in
+  /usr/bin/pmset) echo "$*" >>"$HOME/sudo.log" ;;
+  *) [ "$CACHED" = 1 ] && exec "$@"; exit 1 ;;
+esac
+""",
+            }.items():
+                (bin_dir / name).write_text(body)
+                (bin_dir / name).chmod(0o755)
+            env = {
+                k: v for k, v in os.environ.items() if k not in ("CI", "XDG_STATE_HOME")
+            }
+            result = subprocess.run(
+                ["bash", "-c", script],
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                check=False,
+                env={
+                    **env,
+                    "HOME": str(temp),
+                    "PATH": f"{bin_dir}:/usr/bin:/bin",
+                    "HELD": "1" if held else "0",
+                    "CACHED": "1" if cached else "0",
+                },
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            log = temp / "sudo.log"
+            return {
+                "pmset": log.read_text() if log.exists() else "",
+                "marker": (state / "held").exists(),
+                "files": sudoers.exists() or daemon.exists(),
+                "stderr": result.stderr,
+            }
+
+    def test_cached_sudo_releases_the_hold_and_removes_root_files(self):
+        result = self.run_removal(held=True, marked=True, cached=True)
+        self.assertIn("disablesleep 0", result["pmset"])
+        self.assertFalse(result["marker"])
+        self.assertFalse(result["files"])
+
+    def test_without_sudo_it_releases_but_reports_the_files_left(self):
+        result = self.run_removal(held=True, marked=True, cached=False)
+        self.assertIn("disablesleep 0", result["pmset"])
+        self.assertFalse(result["marker"])
+        self.assertTrue(result["files"])
+        self.assertIn("rerun chezmoi apply in a terminal", result["stderr"])
+
+    def test_hold_set_by_hand_survives_removal(self):
+        result = self.run_removal(held=True, marked=False, cached=True)
+        self.assertEqual(result["pmset"], "")
+        self.assertFalse(result["files"])
 
 
 if __name__ == "__main__":

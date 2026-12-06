@@ -4,6 +4,8 @@
 # Closing the lid sleeps the Mac regardless; `pmset disablesleep` needs root
 # (/etc/sudoers.d/agent-sleep-guard allows exactly the two calls below).
 # A LaunchAgent runs this every 30s (run_after_agent-sleep-guard.sh.tmpl).
+# The guard releases only a hold it took, marked by $state/held, so a
+# disablesleep someone set by hand stays on.
 set -uo pipefail
 
 working() {
@@ -40,12 +42,32 @@ now=$(date +%s)
 # written as `disablesleep`, read back as `SleepDisabled`
 held() { [ "$(pmset -g | awk '$1 == "SleepDisabled" { print $2 }')" = 1 ]; }
 
-set_sleep() {
-  local want=$1 cur=0
-  held && cur=1
-  [ "$cur" = "$want" ] && return 0
-  sudo -n /usr/bin/pmset -a disablesleep "$want" \
-    && echo "$(date '+%F %T') disablesleep=$want: $2"
+# Once, like the installer: a guard from before the marker may hold sleep off.
+if [ ! -e "$state/marks-holds" ]; then
+  if [ -e "$state/last-working" ] && [ ! -e "$state/held" ] && held; then : >"$state/held"; fi
+  : >"$state/marks-holds"
+fi
+
+hold() {
+  # Already on: either ours, or set by hand and not ours to take over.
+  held && return 0
+  # Mark first, so a crash between the two leaves the boot reset a hold to clear.
+  : >"$state/held" || return 1
+  if sudo -n /usr/bin/pmset -a disablesleep 1; then
+    echo "$(date '+%F %T') disablesleep=1: $1"
+  else
+    rm -f "$state/held"
+  fi
+}
+
+release() {
+  [ -e "$state/held" ] || return 0
+  if ! held; then
+    rm -f "$state/held"
+  elif sudo -n /usr/bin/pmset -a disablesleep 0; then
+    rm -f "$state/held"
+    echo "$(date '+%F %T') disablesleep=0: $1"
+  fi
 }
 
 # A failed write must not skip the battery check below.
@@ -59,9 +81,9 @@ batt=$(pmset -g batt)
 pct=$(printf '%s' "$batt" | grep -o '[0-9]*%' | tr -d %)
 
 if ! grep -q "AC Power" <<<"$batt" && [ "${pct:-100}" -lt "$batt_floor" ]; then
-  set_sleep 0 "battery ${pct}% < ${batt_floor}%"
+  release "battery ${pct}% < ${batt_floor}%"
 elif [ $((now - last)) -lt $((grace_min * 60)) ]; then
-  set_sleep 1 "agent working"
+  hold "agent working"
 else
-  set_sleep 0 "idle ${grace_min}m"
+  release "idle ${grace_min}m"
 fi

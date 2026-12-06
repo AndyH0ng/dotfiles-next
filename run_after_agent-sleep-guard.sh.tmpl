@@ -10,13 +10,26 @@ guard="$HOME/.local/bin/agent-sleep-guard"
 sudoers=/etc/sudoers.d/agent-sleep-guard
 daemon=/Library/LaunchDaemons/$label-reset.plist
 agent="$HOME/Library/LaunchAgents/$label.plist"
+# The guard marks a hold it took here; the boot reset and cleanup clear only those.
+state="${XDG_STATE_HOME:-$HOME/.local/state}/agent-sleep-guard"
+marker="$state/held"
+held() { [ "$(pmset -g | awk '$1 == "SleepDisabled" { print $2 }')" = 1 ]; }
+# as_root <cmd>: cached or passwordless sudo, otherwise a prompt in a terminal.
+as_root() { sudo -n "$@" 2>/dev/null || { [ -t 0 ] && sudo "$@"; }; }
+
+# Once: a guard from before the marker existed may hold sleep off right now. Claim
+# that hold so it is released instead of staying on for good.
+if [ -e "$state/last-working" ] && [ ! -e "$state/marks-holds" ]; then
+  if [ ! -e "$marker" ] && held; then : >"$marker"; fi
+  : >"$state/marks-holds"
+fi
 {{- if and .agents (has "lid-awake" .macos) }}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 echo "$(id -un) ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1" >"$tmp/sudoers"
 
-# clears a hold left by a crash, at every boot
+# clears a hold the guard left by a crash, at every boot
 cat >"$tmp/daemon" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -24,7 +37,7 @@ cat >"$tmp/daemon" <<EOF
 <dict>
   <key>Label</key><string>$label-reset</string>
   <key>ProgramArguments</key>
-  <array><string>/usr/bin/pmset</string><string>-a</string><string>disablesleep</string><string>0</string></array>
+  <array><string>/bin/sh</string><string>-c</string><string>if [ -e '$marker' ]; then /usr/bin/pmset -a disablesleep 0; rm -f '$marker'; fi</string></array>
   <key>RunAtLoad</key><true/>
 </dict>
 </plist>
@@ -39,6 +52,8 @@ cat >"$tmp/agent" <<EOF
   <key>ProgramArguments</key><array><string>$guard</string></array>
   <key>StartInterval</key><integer>30</integer>
   <key>RunAtLoad</key><true/>
+  <key>EnvironmentVariables</key>
+  <dict><key>XDG_STATE_HOME</key><string>${state%/agent-sleep-guard}</string></dict>
   <key>StandardOutPath</key><string>$HOME/Library/Logs/agent-sleep-guard.log</string>
   <key>StandardErrorPath</key><string>$HOME/Library/Logs/agent-sleep-guard.log</string>
 </dict>
@@ -68,15 +83,21 @@ if launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1; then
 fi
 rm -f "$agent" "$guard"
 
+# Release only a hold the guard took; a disablesleep set by hand stays on.
+if [ -e "$marker" ]; then
+  if ! held; then
+    rm -f "$marker"
+  elif as_root /usr/bin/pmset -a disablesleep 0; then
+    rm -f "$marker"
+  fi
+fi
+
 if [ -e "$sudoers" ] || [ -e "$daemon" ]; then
-  # release a hold the guard may have left, while the sudoers entry still allows it
-  sudo -n /usr/bin/pmset -a disablesleep 0 2>/dev/null || true
-  if [ ! -t 0 ]; then
-    echo "agent-sleep-guard: skipped root cleanup (needs sudo; rerun chezmoi apply in a terminal)" >&2
-  else
+  if [ -e "$marker" ]; then
     # Keep the recovery files until sleep is restored, so the next apply retries.
-    sudo /usr/bin/pmset -a disablesleep 0
-    sudo rm -f "$sudoers" "$daemon"
+    echo "agent-sleep-guard: sleep is still held off; rerun chezmoi apply in a terminal" >&2
+  elif ! as_root rm -f "$sudoers" "$daemon"; then
+    echo "agent-sleep-guard: left $sudoers and $daemon (needs sudo); rerun chezmoi apply in a terminal" >&2
   fi
 fi
 {{- end }}
