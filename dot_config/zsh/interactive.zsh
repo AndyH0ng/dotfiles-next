@@ -27,7 +27,8 @@ if (( ! $+functions[abbr] )); then
 fi
 
 _dotfiles_init_editing() {
-  _dotfiles_load_abbreviations || return
+  # Abbreviations failing to load must not cost the widgets and highlighting below.
+  _dotfiles_load_abbreviations || print -u2 "zshrc: zsh-abbr did not load"
   # Bind once after fzf, Atuin, local customizations and abbr installed widgets.
   (( ! $+functions[_zsh_autosuggest_bind_widgets] )) || _zsh_autosuggest_bind_widgets
   eval "$(/opt/homebrew/opt/zsh-patina/bin/zsh-patina activate)"
