@@ -12,8 +12,9 @@ agent_instructions = """
   has it; otherwise poll sparingly.
 - Read, reply to and resolve PR review threads with `gh pr-review`.
 - Change stacked PRs only with `gh stack` commands, never by rebasing or
-  retargeting their branches by hand. Before `gh stack push` or `sync`, check the
-  remote branches for commits missing locally, such as review fixes, and keep them.
+  retargeting their branches by hand. Before `gh stack push`, `sync` or `submit`,
+  check the remote branches for commits missing locally, such as review fixes,
+  and keep them.
 - Check git status before editing and preserve unrelated changes.
 - Shell tools come from Homebrew and mise. Check PATH before assuming a tool is missing.
 - Agent shells use a Trash-backed rm. Explicit /bin/rm bypasses it.

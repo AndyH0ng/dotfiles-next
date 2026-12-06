@@ -1,6 +1,7 @@
 # gh extensions and agent skills installed when an agent is picked, pinned to a
-# release. run_after_gh-tools.sh.tmpl installs the missing ones; it does not
-# upgrade an installed one, so `gh extension upgrade` and `gh skill update` do that.
+# release. run_after_gh-tools.sh.tmpl installs the missing ones and never
+# upgrades. Pinned items skip plain upgrades: use `gh extension upgrade --force
+# <name>` and `gh skill update --unpin gh-stack`.
 
 [[gh_extensions]]
 repo = "github/gh-stack"

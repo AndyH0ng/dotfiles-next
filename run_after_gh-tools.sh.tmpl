@@ -12,7 +12,9 @@ if gh auth status >/dev/null 2>&1; then
   installed=$(gh extension list 2>/dev/null || true)
 {{-   range .gh_extensions }}
   if ! awk -F '\t' -v repo={{ .repo | quote }} '$2 == repo { found = 1 } END { exit !found }' <<<"$installed"; then
-    gh extension install {{ .repo | quote }} --pin {{ .version | quote }}
+    # One failed install must not stop the others or the skills below.
+    gh extension install {{ .repo | quote }} --pin {{ .version | quote }} \
+      || echo "gh-tools: could not install {{ .repo }}; the next apply retries" >&2
   fi
 {{-   end }}
 else
