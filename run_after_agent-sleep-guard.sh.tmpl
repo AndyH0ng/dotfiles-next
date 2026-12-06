@@ -4,7 +4,8 @@
 # change. Turning it off later keeps it; README says how to remove it. CI has
 # no login session.
 set -euo pipefail
-[ -n "${CI:-}" ] && exit 0
+# An if, not &&: as the last command a false test would fail the script.
+if [ -n "${CI:-}" ]; then exit 0; fi
 {{- if and .agents (has "lid-awake" .macos) }}
 
 label=local.agent-sleep-guard

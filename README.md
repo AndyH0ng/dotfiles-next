@@ -103,8 +103,8 @@ chezmoi init --prompt --apply
 ```sh
 launchctl bootout "gui/$(id -u)/local.agent-sleep-guard"
 rm ~/Library/LaunchAgents/local.agent-sleep-guard.plist ~/.local/bin/agent-sleep-guard
-sudo pmset -a disablesleep 0
-sudo rm /etc/sudoers.d/agent-sleep-guard /Library/LaunchDaemons/local.agent-sleep-guard-reset.plist
+sudo pmset -a disablesleep 0 && pmset -g | grep -Eq 'SleepDisabled[[:space:]]+0$' \
+  && sudo rm /etc/sudoers.d/agent-sleep-guard /Library/LaunchDaemons/local.agent-sleep-guard-reset.plist
 ```
 
 `~/.claude/CLAUDE.md`와 `~/.codex/AGENTS.md`에서는 `dotfiles:agent-instructions` 표시 사이만 이 저장소가 관리해요. 표시 밖에 쓴 개인 지침은 적용해도 그대로 남아요. `~/.claude/settings.json`에는 공통 키만 합치고, 플러그인과 모델 같은 개인 설정은 건드리지 않아요.
