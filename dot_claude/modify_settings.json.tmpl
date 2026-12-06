@@ -9,5 +9,7 @@ current=$(cat)
 [ -n "$current" ] || current='{}'
 printf '%s\n' "$current" | jq --argjson managed "$managed" '
   (.permissions.deny // []) as $deny
+  | (.permissions.allow // []) as $allow
   | . * $managed
-  | .permissions.deny = $deny + ($managed.permissions.deny - $deny)'
+  | .permissions.deny = $deny + ($managed.permissions.deny - $deny)
+  | .permissions.allow = $allow + ($managed.permissions.allow - $allow)'

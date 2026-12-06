@@ -1,0 +1,16 @@
+# gh extensions and agent skills installed when an agent is picked, pinned to a
+# release. run_after_gh-tools.sh.tmpl installs them; bump version to upgrade.
+
+[[gh_extensions]]
+repo = "github/gh-stack"
+version = "v0.3.0"
+
+# Reads, replies to and resolves PR review threads with JSON output.
+[[gh_extensions]]
+repo = "agynio/gh-pr-review"
+version = "v1.6.2"
+
+[[agent_skills]]
+repo = "github/gh-stack"
+skill = "gh-stack"
+version = "v0.3.0"

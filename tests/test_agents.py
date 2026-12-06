@@ -142,7 +142,10 @@ class ClaudeSettingsTests(unittest.TestCase):
         self.assertEqual(result["theme"], managed["theme"])
         self.assertEqual(result["env"]["LOCAL"], "1")
         self.assertEqual(result["env"]["DISABLE_TELEMETRY"], "1")
-        self.assertEqual(result["permissions"]["allow"], ["Bash(ls)"])
+        self.assertEqual(
+            result["permissions"]["allow"],
+            ["Bash(ls)", *managed["permissions"]["allow"]],
+        )
         self.assertEqual(
             result["permissions"]["deny"],
             ["Read(~/secret)", *managed["permissions"]["deny"]],
@@ -238,6 +241,92 @@ class McpRegistrationTests(unittest.TestCase):
 
     def test_nothing_registered_means_nothing_removed(self):
         self.assertEqual(self.run_script(["claude"], [], {}), [])
+
+
+class GhToolsTests(unittest.TestCase):
+    """Runs the rendered gh-tools script against a fake gh."""
+
+    def run_script(self, agents, logged_in, extensions=""):
+        with tempfile.TemporaryDirectory(prefix="dotfiles-gh-") as temp:
+            temp = Path(temp)
+            config = temp / "chezmoi.toml"
+            config.write_text(f"[data]\nagents = {json.dumps(agents)}\n")
+            script = subprocess.check_output(
+                [
+                    "chezmoi",
+                    "execute-template",
+                    "--source",
+                    str(ROOT),
+                    "--config",
+                    str(config),
+                ],
+                input=(ROOT / "run_after_gh-tools.sh.tmpl").read_text(),
+                text=True,
+                env={**os.environ, "HOME": str(temp)},
+            )
+            bin_dir = temp / "bin"
+            bin_dir.mkdir()
+            fake = bin_dir / "gh"
+            fake.write_text(
+                "#!/bin/sh\n"
+                'echo "$*" >>"$HOME/calls"\n'
+                'case "$1 $2" in\n'
+                '  "auth status") [ "$LOGGED_IN" = 1 ];;\n'
+                '  "extension list") printf "%b" "$EXTENSIONS";;\n'
+                "esac\n"
+            )
+            fake.chmod(0o755)
+            result = subprocess.run(
+                ["bash", "-c", script],
+                check=False,
+                capture_output=True,
+                text=True,
+                env={
+                    **os.environ,
+                    "HOME": str(temp),
+                    "PATH": f"{bin_dir}:{os.environ['PATH']}",
+                    "LOGGED_IN": "1" if logged_in else "0",
+                    "EXTENSIONS": extensions,
+                },
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            calls = temp / "calls"
+            return (
+                calls.read_text().splitlines() if calls.exists() else [],
+                result.stderr,
+            )
+
+    def test_logged_out_skips_extensions_but_installs_skills(self):
+        calls, stderr = self.run_script(["claude", "codex"], logged_in=False)
+        self.assertFalse(any(call.startswith("extension install") for call in calls))
+        self.assertIn("gh auth login", stderr)
+        skills = [call for call in calls if call.startswith("skill install")]
+        self.assertEqual(len(skills), 2)
+        self.assertTrue(any("--agent claude-code" in call for call in skills))
+        self.assertTrue(any("--agent codex" in call for call in skills))
+
+    def test_installs_missing_and_replaces_other_versions(self):
+        listed = "gh stack\\tgithub/gh-stack\\tv0.0.1\\n"
+        calls, _ = self.run_script(["claude"], logged_in=True, extensions=listed)
+        for extension in DATA["gh_extensions"]:
+            self.assertIn(
+                f"extension install {extension['repo']} --pin {extension['version']}",
+                calls,
+            )
+        self.assertIn("extension remove stack", calls)
+
+    def test_pinned_versions_are_left_alone(self):
+        listed = "".join(
+            f"x\\t{extension['repo']}\\t{extension['version']}\\n"
+            for extension in DATA["gh_extensions"]
+        )
+        calls, _ = self.run_script(["codex"], logged_in=True, extensions=listed)
+        self.assertFalse(
+            any(call.startswith("extension") and "list" not in call for call in calls)
+        )
+
+    def test_no_agent_runs_nothing(self):
+        self.assertEqual(self.run_script([], logged_in=True)[0], [])
 
 
 class SleepGuardTests(unittest.TestCase):
