@@ -87,7 +87,8 @@ chezmoi apply
 에이전트를 고르면 Claude Code와 Codex 세션을 셸 기록처럼 검색하고 이어 갈 수 있어요. `atuin resume`으로 지난 세션을 골라 이어 가세요.
 
 - 세션은 atuin 데몬이 모아요. atuin이 처음 필요할 때 데몬을 띄워요.
-- 에이전트가 실행한 명령과 출력도 함께 기록해요. 비밀값은 가려서 저장해요.
+- 에이전트가 실행한 명령과 출력도 함께 기록해요. 비밀값은 atuin이 아는 형식만 가려요.
+- 다른 형식의 비밀값을 가리려면 [atuin 설정 템플릿](dot_config/private_atuin/config.toml.tmpl)의 `[security]`에 `redact_patterns`로 패턴을 넣으세요. 기록하지 않을 명령은 같은 파일 맨 위의 `history_filter`에 넣으세요. `~/.config/atuin/config.toml`을 직접 고치면 다음 적용 때 덮어써져요.
 - 기록은 이 Mac에만 남아요. atuin 동기화를 켜면 종단 간 암호화해서 올려요.
 - Ctrl+T는 그대로 fzf 파일 찾기예요. atuin이 Ctrl+T를 가져가지 않게 막았어요.
 - 켜기 전에 있던 세션은 `atuin threads import`로 가져오세요.

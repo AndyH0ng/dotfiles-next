@@ -17,8 +17,11 @@ agent_instructions = """
   and keep them. These commands overwrite commits pushed after that check, so on
   branches others also push to, ask the user first.
 - Fold staged changes into an earlier commit, reword one or split one with
-  `git history fixup`, `reword` or `split` instead of an interactive rebase. Not on
-  stacked PR branches: `fixup` also rewrites the local branches built on the commit.
+  `git history fixup`, `reword` or `split --update-refs=head` instead of an
+  interactive rebase. Without that flag they also rewrite every other local branch
+  built on the commit. git history skips commit hooks, so run the repo's checks
+  before `fixup`. Not on stacked PR branches. When it refuses because of merges or
+  conflicts, add a new commit instead.
 - Check git status before editing and preserve unrelated changes.
 - Shell tools come from Homebrew and mise. Check PATH before assuming a tool is missing.
 - Agent shells use a Trash-backed rm. Explicit /bin/rm bypasses it.
