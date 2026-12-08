@@ -30,7 +30,7 @@
 | 언어 | Node, Python, Bun, Java, Rust | Node, Python |
 | VS Code | 설치, 설치 안 함 | 설치 안 함 |
 | AI 에이전트 | Claude Code, Codex | 없음 |
-| MCP 서버 | [Chrome DevTools](https://github.com/ChromeDevTools/chrome-devtools-mcp), Safari | 없음 |
+| MCP 서버 | [Chrome DevTools](https://github.com/ChromeDevTools/chrome-devtools-mcp), Safari, Atuin | 없음 |
 | 앱 | [OrbStack](https://orbstack.dev/), UI 폰트 SF Pro와 SUIT, Notion, Figma, [LaunchOS](https://launchosapp.com/), [wBlock](https://skula.me/project/wblock/) | 없음 |
 | macOS 설정 | 기본 설정, Caps Lock 한영 전환 | 없음 |
 | Git 사용자 | 이름, 이메일 | 현재 git 설정 |
@@ -57,7 +57,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --promptDefaults AndyH0ng/d
 | CLI 도구 | [eza](https://eza.rocks), [bat](https://github.com/sharkdp/bat), [fd](https://github.com/sharkdp/fd), [ripgrep](https://github.com/BurntSushi/ripgrep), [ast-grep](https://ast-grep.github.io/), [yq](https://github.com/mikefarah/yq), [fzf](https://junegunn.github.io/fzf/), jq, [xh](https://github.com/ducaale/xh), [lazygit](https://github.com/jesseduffield/lazygit), gh |
 | Git | [delta](https://dandavison.github.io/delta/)로 보는 diff, [mergiraf](https://mergiraf.org) 구조 병합, 서명 키가 있는 Mac에서만 SSH 커밋 서명 |
 | 언어 | [mise](https://mise.jdx.dev/)로 `mise.lock`에 고정한 버전의 고른 언어 설치, Python을 고르면 [uv](https://docs.astral.sh/uv/)와 [ruff](https://docs.astral.sh/ruff/)도 설치 |
-| AI 에이전트 | Claude Code와 Codex 공통 설정, 상태 표시줄, 고른 MCP 서버 등록, [gh-stack](https://github.com/github/gh-stack)과 [gh-pr-review](https://github.com/agynio/gh-pr-review) 확장, gh-stack 스킬 |
+| AI 에이전트 | Claude Code와 Codex 공통 설정, 상태 표시줄, 고른 MCP 서버 등록, atuin으로 에이전트 세션 기록, Codex 상주 데몬 끄기, [gh-stack](https://github.com/github/gh-stack)과 [gh-pr-review](https://github.com/agynio/gh-pr-review) 확장, gh-stack 스킬 |
 | 개인정보 | Homebrew, gh와 여러 CLI 도구의 사용 통계 전송 끄기 |
 | macOS | 키 반복 속도, 자동 고침 끄기, Finder 경로 막대, `.DS_Store` 만들지 않기 |
 
@@ -81,6 +81,17 @@ chezmoi apply
 
 - 에이전트 셸의 `rm`은 파일을 휴지통으로 옮겨요. 임시 폴더 안의 파일만 바로 지워요.
 - Claude Code 권한 설정에서 `git push --force`를 막아요.
+
+### 에이전트 세션 기록
+
+에이전트를 고르면 Claude Code와 Codex 세션을 셸 기록처럼 검색하고 이어 갈 수 있어요. `atuin resume`으로 지난 세션을 골라 이어 가세요.
+
+- 세션은 atuin 데몬이 모아요. atuin이 처음 필요할 때 데몬을 띄워요.
+- 에이전트가 실행한 명령과 출력도 함께 기록해요. 비밀값은 가려서 저장해요.
+- 기록은 이 Mac에만 남아요. atuin 동기화를 켜면 종단 간 암호화해서 올려요.
+- Ctrl+T는 그대로 fzf 파일 찾기예요. atuin이 Ctrl+T를 가져가지 않게 막았어요.
+- 켜기 전에 있던 세션은 `atuin threads import`로 가져오세요.
+- MCP 서버에서 Atuin을 고르면 에이전트가 셸 기록과 지난 세션을 검색할 수 있어요.
 
 ### 덮개를 닫아도 에이전트 작업 계속
 

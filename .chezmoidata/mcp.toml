@@ -11,3 +11,9 @@ args = ["chrome-devtools-mcp@latest", "--autoConnect", "--channel", "canary", "-
 name = "safari-mcp"
 command = "/usr/bin/safaridriver"
 args = ["--mcp"]
+
+# Searches shell history and captured agent threads.
+[mcp_servers.atuin]
+name = "atuin"
+command = "/opt/homebrew/bin/atuin"
+args = ["mcp"]

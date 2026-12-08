@@ -1,0 +1,21 @@
+style = "compact"
+inline_height = 10
+enter_accept = true
+{{- if .agents }}
+# Ctrl-T stays fzf's file picker; resume agent threads with `atuin resume`.
+bind_ai_resume = false
+{{- end }}
+
+[ai]
+enabled = true
+{{- if .agents }}
+
+# Agent threads are captured by the daemon, kept locally and synced only when
+# sync is set up. Autostart runs the daemon when atuin first needs it.
+[daemon]
+enabled = true
+autostart = true
+
+[threads]
+enabled = true
+{{- end }}
