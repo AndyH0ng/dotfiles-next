@@ -64,12 +64,13 @@ codex = ["languages.python"]
 key = "mcp"
 type = "multi"
 prompt = "MCP servers for the agents"
-options = ["chrome-devtools", "safari"]
+options = ["chrome-devtools", "safari", "atuin"]
 default = []
 when = ["agents.claude", "agents.codex"]
 [questions.labels]
 chrome-devtools = "Chrome DevTools with Chrome Canary"
 safari = "Safari"
+atuin = "Atuin history and agent threads"
 
 # chrome-devtools runs with bunx
 [questions.requires]

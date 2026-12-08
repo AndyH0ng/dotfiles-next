@@ -74,6 +74,12 @@ enabled = true # previously enabled
         self.assertTrue(server["enabled"])
         self.assertNotIn("name", server)
 
+    def test_daemon_stays_off_over_a_local_setting(self):
+        local = "[features]\ndaemon_auto_start = true\n"
+        features = tomlkit.parse(render(local, settings()))["features"]
+        self.assertFalse(features["daemon_auto_start"])
+        self.assertFalse(features["daemon_updates"])
+
     def test_http_server_with_the_same_name_is_kept(self):
         local = '[mcp_servers.chrome-devtools]\nurl = "https://example.invalid"\n'
         server = tomlkit.parse(render(local, settings()))["mcp_servers"][

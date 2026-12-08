@@ -2,6 +2,9 @@
 # personal MCP servers stay local.
 [codex.features]
 prevent_idle_sleep = true
+# No resident app-server daemon or the updater that restarts it hourly.
+daemon_auto_start = false
+daemon_updates = false
 
 [codex.analytics]
 enabled = false
