@@ -1,10 +1,12 @@
 # MCP servers for the init "mcp" answer, registered with each picked agent
 # under name. Clients keep their own authentication and state.
 
+# Through mise by absolute path: agents launched outside a shell lack the mise
+# shims on PATH, so a bare bunx is not found.
 [mcp_servers.chrome-devtools]
 name = "chrome-devtools"
-command = "bunx"
-args = ["chrome-devtools-mcp@latest", "--autoConnect", "--channel", "canary", "--no-usage-statistics"]
+command = "/opt/homebrew/bin/mise"
+args = ["exec", "--", "bunx", "chrome-devtools-mcp@latest", "--autoConnect", "--channel", "canary", "--no-usage-statistics"]
 
 # Built into Safari 27 or later. No third-party server or runtime required.
 [mcp_servers.safari]
