@@ -30,7 +30,7 @@ working() {
 # Read-only diagnostic, also usable without sudoers installed.
 if [ "${1:-}" = --check ]; then working; exit $?; fi
 
-grace_min=${AGENT_SLEEP_GUARD_GRACE_MIN:-5}
+grace_min=${AGENT_SLEEP_GUARD_GRACE_MIN:-1}
 batt_floor=${AGENT_SLEEP_GUARD_BATT_FLOOR:-30}
 sudo -n -l /usr/bin/pmset -a disablesleep 1 >/dev/null 2>&1 || exit 0
 state="${XDG_STATE_HOME:-$HOME/.local/state}/agent-sleep-guard"
