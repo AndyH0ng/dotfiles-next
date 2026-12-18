@@ -1,0 +1,33 @@
+# Managed by dotfiles. Codex matches rules on the leading words of a command
+# only, so these cover force pushes written right after `git push` or after a
+# remote name. A force push later in the arguments still needs the sandbox's
+# approval for network access.
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f", "--force-with-lease", "--force-if-includes", "--mirror"]],
+    decision = "forbidden",
+    justification = "Force pushes are off limits for agents; ask the user to push.",
+    match = [
+        "git push --force",
+        "git push -f origin main",
+        "git push --force-with-lease origin feature",
+        "git push --mirror",
+    ],
+    not_match = [
+        "git push",
+        "git push origin main",
+        "git push -u origin feature",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "push", "origin", ["--force", "-f", "--force-with-lease", "--force-if-includes", "--mirror"]],
+    decision = "forbidden",
+    justification = "Force pushes are off limits for agents; ask the user to push.",
+    match = [
+        "git push origin --force",
+        "git push origin -f main",
+    ],
+    not_match = [
+        "git push origin main",
+    ],
+)

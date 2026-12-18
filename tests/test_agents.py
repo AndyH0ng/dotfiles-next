@@ -144,6 +144,45 @@ class ClaudeSettingsTests(unittest.TestCase):
     def test_empty_settings_get_the_managed_keys(self):
         self.assertEqual(self.merge(""), DATA["claude"]["settings"])
 
+    def test_local_hooks_survive_and_managed_hooks_are_added_once(self):
+        local = {"hooks": [{"type": "command", "command": "echo local"}]}
+        result = self.merge(
+            json.dumps({"hooks": {"SessionStart": [local], "Stop": [local]}})
+        )
+        managed = DATA["claude"]["settings"]["hooks"]["SessionStart"]
+        self.assertEqual(result["hooks"]["SessionStart"], [local, *managed])
+        self.assertEqual(result["hooks"]["Stop"], [local])
+        self.assertEqual(self.merge(json.dumps(result)), result)
+
+
+class AgentRmPathTests(unittest.TestCase):
+    """Runs the managed SessionStart hook the way Claude Code does."""
+
+    COMMAND = DATA["claude"]["settings"]["hooks"]["SessionStart"][0]["hooks"][0][
+        "command"
+    ]
+
+    def test_bash_commands_find_the_trash_rm_first(self):
+        with tempfile.TemporaryDirectory(prefix="dotfiles-rm-") as home:
+            rm = Path(home) / ".local/agent-bin/rm"
+            rm.parent.mkdir(parents=True)
+            rm.write_text((ROOT / "dot_local/agent-bin/executable_rm").read_text())
+            rm.chmod(0o755)
+            env_file = Path(home) / "claude-env"
+            env = {**os.environ, "HOME": home, "CLAUDE_ENV_FILE": str(env_file)}
+            # A resume runs SessionStart again.
+            for _ in range(2):
+                subprocess.run(["bash", "-c", self.COMMAND], env=env, check=True)
+            self.assertEqual(env_file.read_text().count("agent-bin"), 1)
+            found = subprocess.check_output(
+                ["bash", "-c", f'. "{env_file}"; command -v rm'], env=env, text=True
+            )
+            self.assertEqual(found.strip(), str(rm))
+
+    def test_without_an_env_file_the_hook_does_nothing(self):
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDE_ENV_FILE"}
+        subprocess.run(["bash", "-c", self.COMMAND], env=env, check=True)
+
 
 class McpRegistrationTests(unittest.TestCase):
     """Runs the rendered register-mcp script against a fake claude."""

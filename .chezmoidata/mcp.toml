@@ -3,10 +3,12 @@
 
 # Through mise by absolute path: agents launched outside a shell lack the mise
 # shims on PATH, so a bare bunx is not found.
+# Pinned: the server attaches to the browser session, so it never runs an
+# unreviewed @latest. Bump to a release at least 7 days old, as mise does.
 [mcp_servers.chrome-devtools]
 name = "chrome-devtools"
 command = "/opt/homebrew/bin/mise"
-args = ["exec", "--", "bunx", "chrome-devtools-mcp@latest", "--autoConnect", "--channel", "canary", "--no-usage-statistics"]
+args = ["exec", "--", "bunx", "chrome-devtools-mcp@1.16.0", "--autoConnect", "--channel", "canary", "--no-usage-statistics"]
 
 # Built into Safari 27 or later. No third-party server or runtime required.
 [mcp_servers.safari]
