@@ -1,0 +1,14 @@
+#!/bin/bash
+# Hooks atuin into the picked agents so the commands they run land in shell
+# history, tagged with the agent. atuin writes the hooks itself: Codex keeps a
+# trust hash per hook in ~/.codex/config.toml, which is local state. Re-running
+# changes nothing, and the settings.json merge keeps the Claude Code hooks.
+set -euo pipefail
+{{- $agents := list }}
+{{- if has "claude" .agents }}{{ $agents = append $agents "claude-code" }}{{ end }}
+{{- if has "codex" .agents }}{{ $agents = append $agents "codex" }}{{ end }}
+{{- if $agents }}
+PATH="$PATH:/opt/homebrew/bin"
+command -v atuin >/dev/null || exit 0
+atuin setup --only --no-import --agent-history --agents {{ join "," $agents }}
+{{- end }}

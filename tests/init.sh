@@ -132,6 +132,27 @@ macos = ["lid-awake"]|no'; do
 done
 rm -rf "$tmp/guard"
 
+# atuin hooks into each picked agent under its own name.
+for answers in 'agents = ["claude", "codex"]|claude-code,codex' 'agents = ["codex"]|codex' 'agents = []|none'; do
+  want=${answers##*|}
+  mkdir -p "$tmp/atuin/.config/chezmoi"
+  printf '[data]\n%s\n' "${answers%|*}" >"$tmp/atuin/.config/chezmoi/chezmoi.toml"
+  if ! got=$(HOME="$tmp/atuin" XDG_CONFIG_HOME="$tmp/atuin/.config" chezmoi execute-template --source "$src" \
+    <"$src/run_onchange_after_atuin-agent-history.sh.tmpl"); then
+    got=render-error
+  else
+    got=$(printf '%s\n' "$got" | sed -n 's/.*--agents //p')
+    got=${got:-none}
+  fi
+  if [ "$got" = "$want" ]; then
+    echo "ok   atuin: hooks $want with ${answers%|*}"
+  else
+    echo "FAIL atuin: hooks $got with ${answers%|*}" >&2
+    status=1
+  fi
+done
+rm -rf "$tmp/atuin"
+
 # Every file must render with each case's answers, and every run_ script must
 # pass shellcheck after rendering.
 for home in "$tmp"/*/; do

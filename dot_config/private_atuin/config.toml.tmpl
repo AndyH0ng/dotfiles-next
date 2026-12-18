@@ -6,8 +6,10 @@ enter_accept = true
 bind_ai_resume = false
 {{- end }}
 
+# Natural-language command generation sends prompts to Atuin's servers; the
+# agents already do this job.
 [ai]
-enabled = true
+enabled = false
 {{- if .agents }}
 
 # Agent threads are captured by the daemon, kept locally and synced only when

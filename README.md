@@ -57,7 +57,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --promptDefaults AndyH0ng/d
 | CLI 도구 | [eza](https://eza.rocks), [bat](https://github.com/sharkdp/bat), [fd](https://github.com/sharkdp/fd), [ripgrep](https://github.com/BurntSushi/ripgrep), [ast-grep](https://ast-grep.github.io/), [yq](https://github.com/mikefarah/yq), [fzf](https://junegunn.github.io/fzf/), jq, [xh](https://github.com/ducaale/xh), [lazygit](https://github.com/jesseduffield/lazygit), gh |
 | Git | [delta](https://dandavison.github.io/delta/)로 보는 diff, [mergiraf](https://mergiraf.org) 구조 병합, 서명 키가 있는 Mac에서만 SSH 커밋 서명 |
 | 언어 | [mise](https://mise.jdx.dev/)로 `mise.lock`에 고정한 버전의 고른 언어 설치, Python을 고르면 [uv](https://docs.astral.sh/uv/)와 [ruff](https://docs.astral.sh/ruff/)도 설치 |
-| AI 에이전트 | Claude Code와 Codex 공통 설정, 일회용 Python 스크립트를 실행할 uv, 상태 표시줄, 고른 MCP 서버 등록, atuin으로 에이전트 세션 기록, Codex 상주 데몬 끄기, [gh-stack](https://github.com/github/gh-stack)과 [gh-pr-review](https://github.com/agynio/gh-pr-review) 확장, gh-stack 스킬 |
+| AI 에이전트 | Claude Code와 Codex 공통 설정, 일회용 Python 스크립트를 실행할 uv, 상태 표시줄, 고른 MCP 서버 등록, atuin으로 에이전트 세션과 실행한 명령 기록, Codex 상주 데몬 끄기, [gh-stack](https://github.com/github/gh-stack)과 [gh-pr-review](https://github.com/agynio/gh-pr-review) 확장, gh-stack 스킬 |
 | 개인정보 | Homebrew, gh와 여러 CLI 도구의 사용 통계 전송 끄기 |
 | macOS | 키 반복 속도, 자동 고침 끄기, Finder 경로 막대, `.DS_Store` 만들지 않기 |
 
@@ -92,7 +92,9 @@ chezmoi apply
 에이전트를 고르면 Claude Code와 Codex 세션을 셸 기록처럼 검색하고 이어 갈 수 있어요. `atuin resume`으로 지난 세션을 골라 이어 가세요.
 
 - 세션은 atuin 데몬이 모아요. atuin이 처음 필요할 때 데몬을 띄워요.
-- 에이전트가 실행한 명령과 출력도 함께 기록해요. 비밀값은 atuin이 아는 형식만 가려요.
+- 에이전트가 실행한 명령은 셸 기록에도 남아요. 어느 에이전트가 실행했는지도 함께 남아서 `atuin search`와 Ctrl+R로 찾을 수 있어요. 적용할 때 `atuin setup`이 Claude Code와 Codex에 hook을 걸어요.
+- 명령 출력은 기록하지 않아요. 비밀값은 atuin이 아는 형식만 가려요.
+- atuin의 AI 명령 생성은 꺼 뒀어요. 입력한 내용이 Atuin 서버로 가고, 같은 일을 에이전트가 하기 때문이에요.
 - 다른 형식의 비밀값을 가리려면 [atuin 설정 템플릿](dot_config/private_atuin/config.toml.tmpl)의 `[security]`에 `redact_patterns`로 패턴을 넣으세요. 기록하지 않을 명령은 같은 파일 맨 위의 `history_filter`에 넣으세요. `~/.config/atuin/config.toml`을 직접 고치면 다음 적용 때 덮어써져요.
 - 기록은 이 Mac에만 남아요. atuin 동기화를 켜면 종단 간 암호화해서 올려요.
 - Ctrl+T는 그대로 fzf 파일 찾기예요. atuin이 Ctrl+T를 가져가지 않게 막았어요.
