@@ -7,7 +7,13 @@ DOTFILES_CLAUDE_SETTINGS
 )
 current=$(cat)
 [ -n "$current" ] || current='{}'
+# permissions.deny and each hooks event list are unions: local entries stay
+# and managed ones are added once.
 printf '%s\n' "$current" | jq --argjson managed "$managed" '
   (.permissions.deny // []) as $deny
+  | (.hooks // {}) as $hooks
   | . * $managed
-  | .permissions.deny = $deny + ($managed.permissions.deny - $deny)'
+  | .permissions.deny = $deny + ($managed.permissions.deny - $deny)
+  | .hooks = reduce (($managed.hooks // {}) | to_entries[]) as $e
+      ($hooks; .[$e.key] = ((.[$e.key] // []) as $l | $l + ($e.value - $l)))
+  | if .hooks == {} then del(.hooks) else . end'
