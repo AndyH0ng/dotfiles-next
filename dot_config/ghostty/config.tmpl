@@ -30,7 +30,12 @@ font-style-italic = {{ . }}
 {{- end }}
 
 background-opacity = 0.85
-background-blur = true
+{{- /* Ghostty turns the glass styles off before macOS 26; keep the plain blur there. */}}
+{{- $macos := 0 }}
+{{- if lookPath "sw_vers" }}
+{{-   $macos = output "sw_vers" "-productVersion" | trim | splitList "." | first | atoi }}
+{{- end }}
+background-blur = {{ if ge $macos 26 }}macos-glass-regular{{ else }}true{{ end }}
 
 cursor-style = block
 cursor-style-blink = false
