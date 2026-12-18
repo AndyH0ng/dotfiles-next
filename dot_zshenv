@@ -8,6 +8,10 @@ path=(~/.local/bin ~/.local/share/mise/shims ~/.bun/bin /opt/homebrew/bin /opt/h
 
 [[ -n ${CLAUDECODE:-} || ${DOTFILES_AGENT:-} == codex ]] && path=(~/.local/agent-bin $path)
 
+# Keep the global Python clean: pip refuses to install outside a virtualenv.
+# Scripts declare their dependencies and run with `uv run`.
+export PIP_REQUIRE_VIRTUALENV=1
+
 [[ -r ~/.config/zsh/telemetry.zsh ]] && source ~/.config/zsh/telemetry.zsh
 
 # machine-local (not in git)

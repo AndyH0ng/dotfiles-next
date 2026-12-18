@@ -42,13 +42,13 @@ url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/796266449"
 provenance = "github-attestations"
 
 [[tools.python]]
-version = "3.13.18"
+version = "3.14.11"
 backend = "core:python"
-specifiers = ["3.13"]
+specifiers = ["3.14"]
 
 [tools.python."platforms.macos-arm64"]
-checksum = "sha256:268742d897c489ab565f7d6d00079ddf27cf5960abae4901dfb9abe51a774474"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18+20261201-aarch64-apple-darwin-install_only_stripped.tar.gz"
+checksum = "sha256:31560ea435133f1f81691492e56a84471e618ce242a835eb87e24c79c57c993c"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11+20261215-aarch64-apple-darwin-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [[tools.rust]]

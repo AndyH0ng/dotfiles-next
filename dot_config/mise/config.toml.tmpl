@@ -1,4 +1,4 @@
-# Languages picked at init. "latest", "lts" and "3.13" resolve once into
+# Languages picked at init. "latest", "lts" and "3.14" resolve once into
 # mise.lock, which covers every language so any pick installs with --locked.
 # Bump the pins with scripts/bump-mise-lock.
 [tools]
@@ -7,7 +7,7 @@ node = "lts"
 pnpm = "latest"
 {{- end }}
 {{- if has "python" .languages }}
-python = "3.13"
+python = "3.14"
 {{- end }}
 {{- if has "bun" .languages }}
 bun = "latest"

@@ -57,7 +57,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --promptDefaults AndyH0ng/d
 | CLI 도구 | [eza](https://eza.rocks), [bat](https://github.com/sharkdp/bat), [fd](https://github.com/sharkdp/fd), [ripgrep](https://github.com/BurntSushi/ripgrep), [ast-grep](https://ast-grep.github.io/), [yq](https://github.com/mikefarah/yq), [fzf](https://junegunn.github.io/fzf/), jq, [xh](https://github.com/ducaale/xh), [lazygit](https://github.com/jesseduffield/lazygit), gh |
 | Git | [delta](https://dandavison.github.io/delta/)로 보는 diff, [mergiraf](https://mergiraf.org) 구조 병합, 서명 키가 있는 Mac에서만 SSH 커밋 서명 |
 | 언어 | [mise](https://mise.jdx.dev/)로 `mise.lock`에 고정한 버전의 고른 언어 설치, Python을 고르면 [uv](https://docs.astral.sh/uv/)와 [ruff](https://docs.astral.sh/ruff/)도 설치 |
-| AI 에이전트 | Claude Code와 Codex 공통 설정, 상태 표시줄, 고른 MCP 서버 등록, atuin으로 에이전트 세션 기록, Codex 상주 데몬 끄기, [gh-stack](https://github.com/github/gh-stack)과 [gh-pr-review](https://github.com/agynio/gh-pr-review) 확장, gh-stack 스킬 |
+| AI 에이전트 | Claude Code와 Codex 공통 설정, 일회용 Python 스크립트를 실행할 uv, 상태 표시줄, 고른 MCP 서버 등록, atuin으로 에이전트 세션 기록, Codex 상주 데몬 끄기, [gh-stack](https://github.com/github/gh-stack)과 [gh-pr-review](https://github.com/agynio/gh-pr-review) 확장, gh-stack 스킬 |
 | 개인정보 | Homebrew, gh와 여러 CLI 도구의 사용 통계 전송 끄기 |
 | macOS | 키 반복 속도, 자동 고침 끄기, Finder 경로 막대, `.DS_Store` 만들지 않기 |
 
