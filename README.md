@@ -80,9 +80,10 @@ chezmoi apply
 에이전트를 고르면 에이전트가 실수해도 되돌릴 수 있게 환경을 바꿔요.
 
 - 에이전트 셸의 `rm`은 파일을 휴지통으로 옮겨요. 임시 폴더 안의 파일만 바로 지워요. Claude Code는 세션을 시작할 때 hook이, Codex는 셸 환경 변수가 이 `rm`을 PATH 앞에 넣어요.
-- Claude Code는 Bash 명령을 셸처럼 나눠 읽는 hook으로 강제 푸시를 막아요. `-uf`처럼 묶은 플래그, `git -c`나 `git -C` 뒤, `&&` 뒤, `bash -c` 안에 쓴 `--force` 계열, `-f`, `+` refspec, `--mirror`를 모두 알아봐요. 권한 설정의 거부 패턴도 함께 둬요.
-- 작업을 버리는 git 명령은 실행하기 전에 물어봐요. `reset --hard`, `clean -f`, `checkout -- <경로>`, `restore`, `stash drop`, `branch -D`, 원격 브랜치 삭제가 해당돼요.
-- Codex 규칙에서도 강제 푸시를 막고 같은 git 명령을 물어봐요. Codex 규칙은 명령의 앞부분만 비교해서 `git push` 바로 뒤나 원격 이름 바로 뒤에 쓴 옵션만 알아봐요.
+- 강제 푸시와 작업을 버리는 git 명령은 실행하기 전에 사용자에게 물어요. 시키면 승인한 뒤 실행하고, 에이전트가 혼자서는 실행하지 못해요.
+  - Claude Code는 Bash 명령을 셸처럼 나눠 읽는 hook으로 알아봐요. `-uf`처럼 묶은 플래그, `git -c`나 `git -C` 뒤, `&&` 뒤, `bash -c` 안에 쓴 `--force` 계열, `-f`, `+` refspec, `--mirror`를 모두 찾아요. 권한 설정의 확인 패턴도 함께 둬요.
+  - 작업을 버리는 명령은 `reset --hard`, `clean -f`, `checkout -- <경로>`, `restore`, `stash drop`, `branch -D`, 원격 브랜치 삭제예요.
+  - Codex 규칙도 같은 명령을 물어요. Codex 규칙은 명령의 앞부분만 비교해서 `git push` 바로 뒤나 원격 이름 바로 뒤에 쓴 옵션만 알아봐요.
 - Claude Code가 SSH 키, AWS·Docker·npm·gh 자격 증명, Codex 인증 파일, `.env` 파일을 읽지 못하게 막아요.
 - Chrome DevTools MCP 서버는 나온 지 7일이 지난 버전으로 고정해요. 브라우저 세션에 붙는 서버라 검토하지 않은 최신판을 바로 쓰지 않아요.
 

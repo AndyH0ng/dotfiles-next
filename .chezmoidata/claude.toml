@@ -22,8 +22,8 @@ DISABLE_ERROR_REPORTING = "1"
 type = "command"
 command = """[ -z "$CLAUDE_ENV_FILE" ] || grep -qs agent-bin "$CLAUDE_ENV_FILE" || echo 'export PATH="$HOME/.local/agent-bin:$PATH"' >> "$CLAUDE_ENV_FILE""""
 
-# Parses each Bash command: denies force pushes in any spelling and asks before
-# git commands that discard work. The deny patterns below stay as a fallback.
+# Parses each Bash command and asks before force pushes in any spelling and
+# git commands that discard work. The ask patterns below stay as a fallback.
 [[claude.settings.hooks.PreToolUse]]
 matcher = "Bash"
 [[claude.settings.hooks.PreToolUse.hooks]]
@@ -46,8 +46,11 @@ deny = [
   "Read(//**/.env.development)",
   "Read(//**/.env.staging)",
   "Read(//**/.envrc)",
-  # Force pushes in any position: --force and its -with-lease and
-  # -if-includes forms, -f, a +refspec, --mirror, and the same through git -C.
+]
+# Force pushes run only after the user approves them, in any position: --force
+# and its -with-lease and -if-includes forms, -f, a +refspec, --mirror, and the
+# same through git -C.
+ask = [
   "Bash(git push*--force*)",
   "Bash(git push* -f*)",
   "Bash(git push* +*)",
@@ -68,4 +71,12 @@ deny = [
   "Bash(git push * -f)",
   "Bash(git push * --force *)",
   "Bash(git push * -f *)",
+  "Bash(git push*--force*)",
+  "Bash(git push* -f*)",
+  "Bash(git push* +*)",
+  "Bash(git push*--mirror*)",
+  "Bash(git -C * push*--force*)",
+  "Bash(git -C * push* -f*)",
+  "Bash(git -C * push* +*)",
+  "Bash(git -C * push*--mirror*)",
 ]

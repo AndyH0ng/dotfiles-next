@@ -3,8 +3,9 @@
 """PreToolUse hook for Claude Code's Bash tool.
 
 Parses the command the way a shell splits it, so flags are found in any
-position and spelling: denies force pushes and asks before git commands that
-discard work. Permission patterns only match text, so `git push -uf` or
+position and spelling, and asks before force pushes and git commands that
+discard work. An agent can still run them when the user approves, but never on
+its own. Permission patterns only match text, so `git push -uf` or
 `git -c k=v push --force` slip past them.
 
 Runs on the macOS system Python, so it keeps to the 3.9 standard library.
@@ -160,24 +161,21 @@ def decide(command):
         commands = list(simple_commands(command))
     except ValueError:
         return None, ""  # Unbalanced quotes: leave it to the permission rules.
-    deny, ask = [], []
+    force, ask = [], []
     for words in commands:
         parsed = git_subcommand(words)
         if not parsed:
             continue
         sub, args = parsed
         if sub == "push":
-            d, a = check_push(args)
-            deny += d
+            f, a = check_push(args)
+            force += f
             ask += a
         else:
             ask += check_discard(sub, args)
-    if deny:
-        return "deny", "Force pushes are off limits for agents: " + "; ".join(
-            deny
-        ) + ". Ask the user to push."
-    if ask:
-        return "ask", "; ".join(ask)
+    reasons = [f"force push: {f}" for f in force] + ask
+    if reasons:
+        return "ask", "; ".join(reasons)
     return None, ""
 
 
