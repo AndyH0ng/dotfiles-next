@@ -13,6 +13,7 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 import tomlkit
 
@@ -153,6 +154,92 @@ class ClaudeSettingsTests(unittest.TestCase):
         self.assertEqual(result["hooks"]["SessionStart"], [local, *managed])
         self.assertEqual(result["hooks"]["Stop"], [local])
         self.assertEqual(self.merge(json.dumps(result)), result)
+
+    def test_retired_deny_entries_are_removed(self):
+        retired = DATA["claude"]["retired"]["deny"][0]
+        result = self.merge(
+            json.dumps({"permissions": {"deny": ["Read(~/secret)", retired]}})
+        )
+        self.assertNotIn(retired, result["permissions"]["deny"])
+        self.assertIn("Read(~/secret)", result["permissions"]["deny"])
+
+
+class GitGuardTests(unittest.TestCase):
+    """Feeds Bash commands to the PreToolUse hook the way Claude Code does."""
+
+    HOOK = ROOT / "dot_claude/hooks/executable_git-guard.py"
+    CASES: ClassVar[dict] = {
+        "deny": [
+            "git push --force",
+            "git push -f origin main",
+            "git push -uf origin x",
+            "git push origin main --force-with-lease",
+            "git push --force-if-includes",
+            "git push --mirror",
+            "git push origin +main",
+            "git -c core.x=y push --force",
+            "git -C ../repo push -f",
+            "cd x && git push -f",
+            "git status\ngit push -f",
+            'bash -c "git push --force"',
+            "FOO=1 git push -f",
+            "env GIT_TRACE=1 git push -f",
+        ],
+        "ask": [
+            "git push origin --delete old",
+            "git push origin :old",
+            "git reset --hard HEAD~1",
+            "git clean -fdx",
+            "git checkout -- src/a.py",
+            "git checkout .",
+            "git restore src/a.py",
+            "git stash drop",
+            "git stash clear",
+            "git branch -D old",
+        ],
+        None: [
+            "git push",
+            "git push origin main",
+            "git push -u origin fix/agent",
+            "git push --follow-tags origin main",
+            "git push -o ci.skip origin main",
+            'echo "git push --force"',
+            'git commit -m "push -f later"',
+            "git reset --soft HEAD~1",
+            "git clean -nd",
+            "git checkout main",
+            "git checkout -b new",
+            "git restore --staged src/a.py",
+            "git stash pop",
+            "git branch -d old",
+            "gh stack push",
+            "ls -f",
+            "echo 'unbalanced",
+        ],
+    }
+
+    def decide(self, command):
+        out = subprocess.run(
+            ["/usr/bin/python3", "-I", str(self.HOOK)],
+            input=json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}),
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        return (
+            json.loads(out)["hookSpecificOutput"]["permissionDecision"] if out else None
+        )
+
+    def test_decisions(self):
+        for expected, commands in self.CASES.items():
+            for command in commands:
+                with self.subTest(command=command):
+                    self.assertEqual(self.decide(command), expected)
+
+    def test_settings_run_the_hook_for_bash(self):
+        (entry,) = DATA["claude"]["settings"]["hooks"]["PreToolUse"]
+        self.assertEqual(entry["matcher"], "Bash")
+        self.assertEqual(entry["hooks"][0]["command"], "~/.claude/hooks/git-guard.py")
 
 
 class AgentRmPathTests(unittest.TestCase):

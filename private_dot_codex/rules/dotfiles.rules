@@ -31,3 +31,57 @@ prefix_rule(
         "git push origin main",
     ],
 )
+
+# Ask before git commands that discard work or delete refs.
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "prompt",
+    justification = "git reset --hard discards uncommitted changes.",
+    match = ["git reset --hard HEAD~1"],
+    not_match = ["git reset --soft HEAD~1"],
+)
+
+prefix_rule(
+    pattern = ["git", "clean"],
+    decision = "prompt",
+    justification = "git clean deletes untracked files.",
+    match = ["git clean -fdx"],
+)
+
+prefix_rule(
+    pattern = ["git", "checkout", ["--", ".", "-f", "--force"]],
+    decision = "prompt",
+    justification = "This checkout discards uncommitted changes.",
+    match = ["git checkout -- src/a.py", "git checkout ."],
+    not_match = ["git checkout main", "git checkout -b new"],
+)
+
+prefix_rule(
+    pattern = ["git", "restore"],
+    decision = "prompt",
+    justification = "git restore can discard uncommitted changes.",
+    match = ["git restore src/a.py"],
+)
+
+prefix_rule(
+    pattern = ["git", "stash", ["drop", "clear"]],
+    decision = "prompt",
+    justification = "This deletes stashed work.",
+    match = ["git stash drop", "git stash clear"],
+    not_match = ["git stash pop"],
+)
+
+prefix_rule(
+    pattern = ["git", "branch", "-D"],
+    decision = "prompt",
+    justification = "git branch -D deletes an unmerged branch.",
+    match = ["git branch -D old"],
+    not_match = ["git branch -d old"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", "origin", ["--delete", "-d"]],
+    decision = "prompt",
+    justification = "This deletes a remote branch.",
+    match = ["git push origin --delete old"],
+)

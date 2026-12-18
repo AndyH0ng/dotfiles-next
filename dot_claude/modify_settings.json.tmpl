@@ -5,12 +5,16 @@ managed=$(cat <<'DOTFILES_CLAUDE_SETTINGS'
 {{ .claude.settings | toJson }}
 DOTFILES_CLAUDE_SETTINGS
 )
+retired=$(cat <<'DOTFILES_CLAUDE_RETIRED'
+{{ .claude.retired | toJson }}
+DOTFILES_CLAUDE_RETIRED
+)
 current=$(cat)
 [ -n "$current" ] || current='{}'
 # permissions.deny and each hooks event list are unions: local entries stay
-# and managed ones are added once.
-printf '%s\n' "$current" | jq --argjson managed "$managed" '
-  (.permissions.deny // []) as $deny
+# and managed ones are added once. Retired deny entries are removed.
+printf '%s\n' "$current" | jq --argjson managed "$managed" --argjson retired "$retired" '
+  ((.permissions.deny // []) - $retired.deny) as $deny
   | (.hooks // {}) as $hooks
   | . * $managed
   | .permissions.deny = $deny + ($managed.permissions.deny - $deny)
