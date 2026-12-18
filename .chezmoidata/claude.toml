@@ -22,6 +22,14 @@ DISABLE_ERROR_REPORTING = "1"
 type = "command"
 command = """[ -z "$CLAUDE_ENV_FILE" ] || grep -qs agent-bin "$CLAUDE_ENV_FILE" || echo 'export PATH="$HOME/.local/agent-bin:$PATH"' >> "$CLAUDE_ENV_FILE""""
 
+# Parses each Bash command: denies force pushes in any spelling and asks before
+# git commands that discard work. The deny patterns below stay as a fallback.
+[[claude.settings.hooks.PreToolUse]]
+matcher = "Bash"
+[[claude.settings.hooks.PreToolUse.hooks]]
+type = "command"
+command = "~/.claude/hooks/git-guard.py"
+
 [claude.settings.permissions]
 deny = [
   "Read(~/.ssh/**)",
@@ -48,4 +56,16 @@ deny = [
   "Bash(git -C * push* -f*)",
   "Bash(git -C * push* +*)",
   "Bash(git -C * push*--mirror*)",
+]
+
+# Entries this repo once managed. The merger removes them from the local list,
+# which otherwise only grows. Keep an entry here after dropping it above.
+[claude.retired]
+deny = [
+  "Bash(git push --force *)",
+  "Bash(git push -f *)",
+  "Bash(git push * --force)",
+  "Bash(git push * -f)",
+  "Bash(git push * --force *)",
+  "Bash(git push * -f *)",
 ]
