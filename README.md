@@ -52,7 +52,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply --promptDefaults AndyH0ng/d
 
 | 영역 | 설치하고 설정하는 것 |
 |---|---|
-| 셸 | zsh, [antidote](https://antidote.sh/) 플러그인, [starship](https://starship.rs/) 프롬프트, [zsh-patina](https://github.com/michel-kraemer/zsh-patina) 문법 강조, [atuin](https://atuin.sh/) 히스토리, [zoxide](https://github.com/ajeetdsouza/zoxide), 첫 프롬프트를 먼저 띄우는 [zsh-defer](https://github.com/romkatv/zsh-defer) |
+| 셸 | zsh, [antidote](https://antidote.sh/) 플러그인, [starship](https://starship.rs/) 프롬프트, [zsh-patina](https://github.com/michel-kraemer/zsh-patina) 문법 강조, [atuin](https://atuin.sh/) 히스토리, [zoxide](https://github.com/ajeetdsouza/zoxide), 첫 프롬프트를 먼저 띄우는 [zsh-defer](https://github.com/romkatv/zsh-defer), 도구 초기화 스크립트 캐시 |
 | 터미널 | Ghostty, 고른 폰트와 Pretendard 한글 폰트, [tinty](https://github.com/tinted-theming/tinty)로 맞춘 [base16-snazzy](https://github.com/tinted-theming/schemes/blob/spec-0.11/base16/snazzy.yaml) 테마 |
 | CLI 도구 | [eza](https://eza.rocks), [bat](https://github.com/sharkdp/bat), [fd](https://github.com/sharkdp/fd), [ripgrep](https://github.com/BurntSushi/ripgrep), [ast-grep](https://ast-grep.github.io/), [yq](https://github.com/mikefarah/yq), [fzf](https://junegunn.github.io/fzf/), jq, [xh](https://github.com/ducaale/xh), [lazygit](https://github.com/jesseduffield/lazygit), gh |
 | Git | [delta](https://dandavison.github.io/delta/)로 보는 diff, [mergiraf](https://mergiraf.org) 구조 병합, 서명 키가 있는 Mac에서만 SSH 커밋 서명 |
@@ -104,6 +104,14 @@ chezmoi apply
 에이전트가 작업하는 동안에는 덮개를 닫아도 Mac이 잠들지 않아요. 전원에 연결하지 않은 채 배터리가 30% 아래로 떨어지면 다시 잠들 수 있게 풀어요.
 
 시스템 설정을 바꾸기 때문에 처음 적용할 때 sudo 암호를 물어요. `pmset disablesleep`을 바꿀 수 있는 sudoers 규칙과, 부팅할 때 이 값을 0으로 되돌리는 LaunchDaemon을 설치해요. 직접 `pmset disablesleep`을 켜 두고 쓴다면 이 옵션을 고르지 마세요. 작업이 끝나면 가드가 값을 0으로 되돌려요.
+
+### 셸 시작 캐시
+
+starship, zoxide, fzf, atuin, Homebrew의 초기화 스크립트를 `~/.cache/zsh/init-*.zsh`에 저장해 두고 셸을 열 때마다 읽어요. 도구를 매번 실행하지 않아서 셸이 더 빨리 떠요.
+
+- 도구를 업그레이드하면 캐시를 자동으로 다시 만들어요.
+- mise는 초기화 출력에 그때의 PATH가 들어가서 캐시하지 않아요.
+- 캐시가 꼬인 것 같으면 `~/.cache/zsh/init-*.zsh`를 지우고 새 셸을 여세요.
 
 ### Caps Lock 한영 전환
 

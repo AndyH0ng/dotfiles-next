@@ -1,4 +1,5 @@
-eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+source ~/.config/zsh/cached-init.zsh
+_cached_init brew /opt/homebrew/bin/brew shellenv zsh
 # OrbStack
 [[ -r ~/.orbstack/shell/init.zsh ]] && source ~/.orbstack/shell/init.zsh
 
