@@ -29,8 +29,11 @@ brew "chezmoi"
 brew "jq"
 brew "xh"
 brew "qpdf"
-{{- if has "python" .languages }}
+{{- /* Agents run one-off Python scripts with uv run and uvx. */}}
+{{- if or (has "python" .languages) .agents }}
 brew "uv"
+{{- end }}
+{{- if has "python" .languages }}
 brew "ruff"
 {{- end }}
 

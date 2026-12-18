@@ -24,8 +24,10 @@ agent_instructions = """
   conflicts, add a new commit instead.
 - Check git status before editing and preserve unrelated changes.
 - For one-off Python scripts, declare dependencies inline (PEP 723) and run them
-  with `uv run`; run Python CLIs with `uvx`. Never install packages into the
-  global Python: it refuses pip installs outside a virtualenv.
+  with `uv run`; run standalone Python CLIs with `uvx`. Inside a project, run its
+  tools, such as pytest, in the project environment with `uv run` or the
+  project's own commands. Never install packages into the global Python: it
+  refuses pip installs outside a virtualenv.
 - Shell tools come from Homebrew and mise. Check PATH before assuming a tool is missing.
 - Agent shells use a Trash-backed rm. Explicit /bin/rm bypasses it.
 - Keep authentication, project trust and machine-specific settings out of public dotfiles.
