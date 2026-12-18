@@ -1,11 +1,11 @@
 # Managed by dotfiles. Codex matches rules on the leading words of a command
 # only, so these cover force pushes written right after `git push` or after a
-# remote name. A force push later in the arguments still needs the sandbox's
-# approval for network access.
+# remote name. They run only after the user approves. A force push later in the
+# arguments still needs the sandbox's approval for network access.
 prefix_rule(
     pattern = ["git", "push", ["--force", "-f", "--force-with-lease", "--force-if-includes", "--mirror"]],
-    decision = "forbidden",
-    justification = "Force pushes are off limits for agents; ask the user to push.",
+    decision = "prompt",
+    justification = "Force pushes run only with the user's approval.",
     match = [
         "git push --force",
         "git push -f origin main",
@@ -21,8 +21,8 @@ prefix_rule(
 
 prefix_rule(
     pattern = ["git", "push", "origin", ["--force", "-f", "--force-with-lease", "--force-if-includes", "--mirror"]],
-    decision = "forbidden",
-    justification = "Force pushes are off limits for agents; ask the user to push.",
+    decision = "prompt",
+    justification = "Force pushes run only with the user's approval.",
     match = [
         "git push origin --force",
         "git push origin -f main",

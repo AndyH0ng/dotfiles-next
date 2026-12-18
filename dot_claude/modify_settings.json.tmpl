@@ -11,13 +11,15 @@ DOTFILES_CLAUDE_RETIRED
 )
 current=$(cat)
 [ -n "$current" ] || current='{}'
-# permissions.deny and each hooks event list are unions: local entries stay
-# and managed ones are added once. Retired deny entries are removed.
+# permissions.deny, permissions.ask and each hooks event list are unions:
+# local entries stay and managed ones are added once. Retired entries are removed.
 printf '%s\n' "$current" | jq --argjson managed "$managed" --argjson retired "$retired" '
-  ((.permissions.deny // []) - $retired.deny) as $deny
+  ((.permissions.deny // []) - ($retired.deny // [])) as $deny
+  | ((.permissions.ask // []) - ($retired.ask // [])) as $ask
   | (.hooks // {}) as $hooks
   | . * $managed
-  | .permissions.deny = $deny + ($managed.permissions.deny - $deny)
+  | .permissions.deny = $deny + (($managed.permissions.deny // []) - $deny)
+  | .permissions.ask = $ask + (($managed.permissions.ask // []) - $ask)
   | .hooks = reduce (($managed.hooks // {}) | to_entries[]) as $e
       ($hooks; .[$e.key] = ((.[$e.key] // []) as $l | $l + ($e.value - $l)))
   | if .hooks == {} then del(.hooks) else . end'

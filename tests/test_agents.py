@@ -155,6 +155,17 @@ class ClaudeSettingsTests(unittest.TestCase):
         self.assertEqual(result["hooks"]["Stop"], [local])
         self.assertEqual(self.merge(json.dumps(result)), result)
 
+    def test_local_ask_entries_survive(self):
+        result = self.merge(json.dumps({"permissions": {"ask": ["Bash(rm *)"]}}))
+        managed = DATA["claude"]["settings"]["permissions"]["ask"]
+        self.assertEqual(result["permissions"]["ask"], ["Bash(rm *)", *managed])
+
+    def test_force_push_patterns_move_from_deny_to_ask(self):
+        pattern = "Bash(git push*--force*)"
+        result = self.merge(json.dumps({"permissions": {"deny": [pattern]}}))
+        self.assertNotIn(pattern, result["permissions"]["deny"])
+        self.assertIn(pattern, result["permissions"]["ask"])
+
     def test_retired_deny_entries_are_removed(self):
         retired = DATA["claude"]["retired"]["deny"][0]
         result = self.merge(
@@ -169,7 +180,8 @@ class GitGuardTests(unittest.TestCase):
 
     HOOK = ROOT / "dot_claude/hooks/executable_git-guard.py"
     CASES: ClassVar[dict] = {
-        "deny": [
+        # Force pushes run only after the user approves them.
+        "ask": [
             "git push --force",
             "git push -f origin main",
             "git push -uf origin x",
@@ -184,8 +196,6 @@ class GitGuardTests(unittest.TestCase):
             'bash -c "git push --force"',
             "FOO=1 git push -f",
             "env GIT_TRACE=1 git push -f",
-        ],
-        "ask": [
             "git push origin --delete old",
             "git push origin :old",
             "git reset --hard HEAD~1",
