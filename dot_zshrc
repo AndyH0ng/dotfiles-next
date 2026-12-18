@@ -1,3 +1,5 @@
+# .zprofile already loads it in login shells
+(( $+functions[_cached_init] )) || source ~/.config/zsh/cached-init.zsh
 source ~/.config/zsh/appearance.zsh
 
 # ---- plugins ----
@@ -6,19 +8,20 @@ source /opt/homebrew/opt/antidote/share/antidote/antidote.zsh
 antidote load ~/.zsh_plugins.txt
 
 # ---- prompt ----
-eval "$(starship init zsh)"
+# init scripts come from a cache; see cached-init.zsh
+_cached_init starship starship init zsh
 
 # ---- dev tooling ----
-eval "$(mise activate zsh)"
-eval "$(zoxide init zsh)"
+eval "$(mise activate zsh)"  # not cached: its output holds the current PATH
+_cached_init zoxide zoxide init zsh
 # fd: respects .gitignore and includes dotfiles (fzf's own walker does neither)
 export FZF_DEFAULT_COMMAND='fd --hidden --exclude .git'
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_CTRL_T_OPTS="--preview '[ -d {} ] && eza --tree --level=2 --color=always --icons=always -- {} || bat --color=always --style=numbers --line-range=:200 {}'"
 export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
 export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always --icons=always -- {}'"
-source <(fzf --zsh)
-eval "$(atuin init zsh)"
+_cached_init fzf fzf --zsh
+_cached_init atuin atuin init zsh
 
 # ---- aliases ----
 alias ll='eza -l --icons --group-directories-first'
