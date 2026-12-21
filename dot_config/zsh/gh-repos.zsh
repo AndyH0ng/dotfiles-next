@@ -3,17 +3,28 @@
 # their organizations' and the ones they collaborate on, wherever gh takes one.
 # Sourced after compinit, since it calls compdef.
 
-# Prints one owner/name per line from a cache that is refreshed once a day.
+# Prints one owner/name per line. The list is cached per host and account (so
+# `gh auth switch` gets its own list) and refreshed once a day. After a failed
+# fetch the old list stays and the next fetch waits five minutes, so Tab does
+# not block on the network every time.
 _gh_repo_names() {
-  local cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/gh-repos
-  local -a stale=($cache(N.mh+24))
-  if [[ ! -s $cache ]] || (( $#stale )); then
+  local host=${GH_HOST:-github.com}
+  local account=$(gh config get -h "$host" user 2>/dev/null)
+  local cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/gh-repos-$host-${account:-unknown}
+  local failed=$cache.failed
+  local -a stale=($cache(N.mh+24)) waiting=($failed(N.mm-5))
+  if [[ ! -e $cache ]] || (( $#stale )) && (( ! $#waiting )); then
     local list
-    list=$(gh api --paginate 'user/repos?per_page=100&affiliation=owner,collaborator,organization_member' \
-      --jq '.[].full_name' 2>/dev/null) || list=
-    if [[ -n $list ]]; then
-      mkdir -p "${cache:h}"
-      print -r -- "$list" >"$cache.$$" && mv -f "$cache.$$" "$cache"
+    mkdir -p "${cache:h}"
+    if list=$(gh api --hostname "$host" --paginate \
+        'user/repos?per_page=100&affiliation=owner,collaborator,organization_member' \
+        --jq '.[].full_name' 2>/dev/null); then
+      # an empty list is a valid answer and is cached too
+      [[ -n $list ]] && list+=$'\n'
+      print -rn -- "$list" >"$cache.$$" && mv -f "$cache.$$" "$cache"
+      /bin/rm -f "$failed"
+    else
+      : >| "$failed"
     fi
   fi
   [[ -r $cache ]] && <"$cache"
