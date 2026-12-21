@@ -1,4 +1,5 @@
 README.md
+docs
 tests
 scripts
 {{- if not (has "claude" .agents) }}
