@@ -20,7 +20,10 @@ export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_CTRL_T_OPTS="--preview '[ -d {} ] && eza --tree --level=2 --color=always --icons=always -- {} || bat --color=always --style=numbers --line-range=:200 {}'"
 export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
 export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always --icons=always -- {}'"
-_cached_init fzf fzf --zsh
+# fzf restores ZLE options that zsh can't change without a terminal.
+if [[ -o zle && -t 0 && -t 1 ]]; then
+  _cached_init fzf fzf --zsh
+fi
 _cached_init atuin atuin init zsh
 
 # ---- aliases ----

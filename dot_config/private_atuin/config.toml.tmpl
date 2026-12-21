@@ -6,8 +6,8 @@ enter_accept = true
 bind_ai_resume = false
 {{- end }}
 
-# Natural-language command generation sends prompts to Atuin's servers; the
-# agents already do this job.
+# Disable command generation on older releases that support it.
+# Atuin 18.29 manages agent history separately under [threads].
 [ai]
 enabled = false
 {{- if .agents }}
