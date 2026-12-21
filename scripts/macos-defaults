@@ -1,0 +1,51 @@
+#!/bin/bash
+# Keep only the keys managed by dotfiles, including their original plist types.
+set -euo pipefail
+umask 077
+state="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/macos-defaults"
+
+case "${1:-}" in
+save)
+  domain=${2:?missing domain}
+  key=${3:?missing key}
+  [[ $domain =~ ^[[:alnum:]][[:alnum:]._-]*$ && $key =~ ^[[:alnum:]_-]+$ ]] || exit 2
+  file="$state/$domain/$key"
+  [[ ! -e $file ]] || exit 0
+  mkdir -p "$state/$domain"
+  tmp=$(mktemp "$state/.value.XXXXXX")
+  trap 'rm -f "$tmp"' EXIT
+  plist=$(defaults export "$domain" -)
+  plutil -lint -s - <<<"$plist"
+  if plutil -type "$key" - >/dev/null 2>&1 <<<"$plist"; then
+    plutil -extract "$key" xml1 -o - - <<<"$plist" >"$tmp"
+  else
+    # An empty file means the key had no explicit value.
+    : >"$tmp"
+  fi
+  mv -n "$tmp" "$file"
+  ;;
+restore)
+  shopt -s nullglob
+  files=("$state"/*/*)
+  if (( ${#files[@]} == 0 )); then
+    echo "No saved macOS defaults." >&2
+    exit 1
+  fi
+  for file in "${files[@]}"; do
+    dir=${file%/*}
+    domain=${dir##*/}
+    key=${file##*/}
+    if [[ -s $file ]]; then
+      plutil -lint -s "$file"
+      defaults write "$domain" "$key" "$(cat "$file")"
+    elif defaults read "$domain" "$key" >/dev/null 2>&1; then
+      defaults delete "$domain" "$key"
+    fi
+  done
+  echo "Restored ${#files[@]} preferences. Log out and back in to finish."
+  ;;
+*)
+  echo "usage: $0 save DOMAIN KEY | restore" >&2
+  exit 2
+  ;;
+esac

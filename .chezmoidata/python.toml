@@ -2,5 +2,5 @@
 # python pins the interpreter for one tool when it can't use the mise one.
 
 [[uv_tools]]
-requirement = "markitdown[all]>=0.1.9,<0.2"
+requirement = "markitdown[all]==0.1.10"
 python = "3.12"
