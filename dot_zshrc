@@ -4,6 +4,9 @@ source ~/.config/zsh/appearance.zsh
 
 # ---- plugins ----
 typeset -g ZSH_AUTOSUGGEST_MANUAL_REBIND=1
+# cargo's completion ships with the Rust toolchain as an autoload file, so it
+# goes on fpath before compinit (newest toolchain wins; no process spawned)
+fpath+=(~/.rustup/toolchains/*/share/zsh/site-functions(N/om[1]))
 source /opt/homebrew/opt/antidote/share/antidote/antidote.zsh
 antidote load ~/.zsh_plugins.txt
 
@@ -14,6 +17,15 @@ _cached_init starship starship init zsh
 # ---- dev tooling ----
 eval "$(mise activate zsh)"  # not cached: its output holds the current PATH
 _cached_init zoxide zoxide init zsh
+# Completions for tools that print their own script: after mise (several come
+# from it) and compinit (each script calls compdef).
+_cached_init pnpm pnpm completion zsh
+_cached_init bun bun completions zsh
+_cached_init lefthook lefthook completion zsh
+_cached_init rustup rustup completions zsh rustup
+_cached_init tinty tinty generate-completion zsh
+_cached_init qpdf qpdf --completion-zsh
+source ~/.config/zsh/gh-repos.zsh
 # fd: respects .gitignore and includes dotfiles (fzf's own walker does neither)
 export FZF_DEFAULT_COMMAND='fd --hidden --exclude .git'
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"

@@ -115,6 +115,14 @@ starship, zoxide, fzf, atuin, Homebrew의 초기화 스크립트를 `~/.cache/zs
 - mise는 초기화 출력에 그때의 PATH가 들어가서 캐시하지 않아요.
 - 캐시가 꼬인 것 같으면 `~/.cache/zsh/init-*.zsh`를 지우고 새 셸을 여세요.
 
+### 자동 완성
+
+Homebrew로 설치한 도구는 완성 파일이 함께 설치돼요. mise로 설치한 도구처럼 완성 파일이 없는 도구는 도구가 직접 출력하는 완성 스크립트를 셸 시작 캐시에 저장해서 써요.
+
+- pnpm, bun, lefthook, rustup, tinty, qpdf는 초기화 스크립트처럼 캐시해요. 설치하지 않은 도구는 건너뛰어요.
+- cargo는 Rust 툴체인에 들어 있는 완성 파일을 써요.
+- gh는 저장소 이름을 완성하지 않아요. `gh repo clone`, `view`처럼 저장소를 받는 자리와 `-R`, `--repo` 뒤에서는 내 저장소 목록을 보여 줘요. 목록은 처음 Tab을 누를 때 받아서 `~/.cache/zsh/gh-repos`에 하루 동안 저장해요. 새로 만든 저장소가 안 보이면 이 파일을 지우세요.
+
 ### Caps Lock 한영 전환
 
 macOS 기본 Caps Lock 전환은 키를 뗄 때 입력 소스가 바뀌어서, 빠르게 치면 첫 글자가 이전 언어로 들어가요. 이 설정은 Caps Lock을 F18로 바꾸고, F18을 누르는 순간 입력 소스가 바뀌게 해요. 로그인할 때마다 LaunchAgent가 매핑을 다시 적용해요.
