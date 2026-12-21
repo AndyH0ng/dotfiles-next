@@ -1,5 +1,6 @@
 # gh completes commands and flags but not repository names. Wrap its completion
-# to offer the signed-in user's repositories (owner/name) wherever gh takes one.
+# to offer the repositories the signed-in user can reach (owner/name): their own,
+# their organizations' and the ones they collaborate on, wherever gh takes one.
 # Sourced after compinit, since it calls compdef.
 
 # Prints one owner/name per line from a cache that is refreshed once a day.
@@ -8,7 +9,8 @@ _gh_repo_names() {
   local -a stale=($cache(N.mh+24))
   if [[ ! -s $cache ]] || (( $#stale )); then
     local list
-    list=$(gh repo list --limit 1000 --json nameWithOwner --jq '.[].nameWithOwner' 2>/dev/null) || list=
+    list=$(gh api --paginate 'user/repos?per_page=100&affiliation=owner,collaborator,organization_member' \
+      --jq '.[].full_name' 2>/dev/null) || list=
     if [[ -n $list ]]; then
       mkdir -p "${cache:h}"
       print -r -- "$list" >"$cache.$$" && mv -f "$cache.$$" "$cache"
