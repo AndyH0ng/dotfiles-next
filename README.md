@@ -32,7 +32,7 @@
 | AI 에이전트 | Claude Code, Codex | 없음 |
 | MCP 서버 | [Chrome DevTools](https://github.com/ChromeDevTools/chrome-devtools-mcp), Safari, Atuin | 없음 |
 | 앱 | [OrbStack](https://orbstack.dev/), UI 폰트 SF Pro와 SUIT, Notion, Figma, [LaunchOS](https://launchosapp.com/), [wBlock](https://skula.me/project/wblock/) | 없음 |
-| macOS 설정 | 기본 설정, Caps Lock 한영 전환 | 없음 |
+| macOS 설정 | 키 반복 속도와 Finder 기본 설정, Caps Lock 한영 전환, 덮개를 닫아도 에이전트 작업 계속 | 없음 |
 | Git 사용자 | 이름, 이메일 | 현재 git 설정 |
 
 - MCP 서버는 AI 에이전트를 하나 이상 골랐을 때만 물어봐요.
@@ -94,7 +94,7 @@ chezmoi apply
 - 세션은 atuin 데몬이 모아요. atuin이 처음 필요할 때 데몬을 띄워요.
 - 에이전트가 실행한 명령은 셸 기록에도 남아요. 어느 에이전트가 실행했는지도 함께 남아서 `atuin search`와 Ctrl+R로 찾을 수 있어요. 적용할 때 `atuin setup`이 Claude Code와 Codex에 hook을 걸어요.
 - 명령 출력은 기록하지 않아요. 비밀값은 atuin이 아는 형식만 가려요.
-- atuin의 AI 명령 생성은 꺼 뒀어요. 입력한 내용이 Atuin 서버로 가고, 같은 일을 에이전트가 하기 때문이에요.
+- Atuin 18.29에서는 `atuin threads`로 에이전트 대화를 검색하고 읽을 수 있어요. 예전 명령인 `atuin ai`도 호환성을 위해 남아 있어요. `[ai]`의 `enabled = false`는 구버전에서 AI 명령 생성을 끄는 설정이에요.
 - 다른 형식의 비밀값을 가리려면 [atuin 설정 템플릿](dot_config/private_atuin/config.toml.tmpl)의 `[security]`에 `redact_patterns`로 패턴을 넣으세요. 기록하지 않을 명령은 같은 파일 맨 위의 `history_filter`에 넣으세요. `~/.config/atuin/config.toml`을 직접 고치면 다음 적용 때 덮어써져요.
 - 기록은 이 Mac에만 남아요. atuin 동기화를 켜면 종단 간 암호화해서 올려요.
 - Ctrl+T는 그대로 fzf 파일 찾기예요. atuin이 Ctrl+T를 가져가지 않게 막았어요.
@@ -136,16 +136,17 @@ macOS 기본 Caps Lock 전환은 키를 뗄 때 입력 소스가 바뀌어서, �
 chezmoi update
 ```
 
-선택지를 더 켜려면 `--prompt`를 붙여 init을 실행하세요. 전에 고른 답이 기본값으로 나오고, 새로 켠 것을 설치하고 설정해요.
+설치할 항목을 바꾸려면 다음 명령을 실행하세요. 전에 고른 답이 기본값으로 나와요.
 
 ```sh
 chezmoi init --prompt --apply
 ```
 
-이 저장소는 새 Mac을 처음 갖추는 용도라서 끈 선택지를 지우지 않아요. 앱, 언어, macOS 설정처럼 끈 기능도 그대로 남아요. 지우고 싶으면 아래 명령을 쓰세요.
+선택을 해제해도 설치한 앱과 언어는 그대로 남아요. 이미 적용한 설정은 아래 방법으로 되돌리세요.
 
-| 끈 선택지 | 지우는 방법 |
+| 선택을 해제한 항목 | 되돌리는 방법 |
 |---|---|
+| 키 반복 속도와 Finder 기본 설정 | [처음 저장한 값으로 복원하세요.](#macos-기본-설정-복원) |
 | MCP 서버 | Claude Code는 `claude mcp remove <이름> -s user`를 실행하세요. Codex는 `~/.codex/config.toml`에서 해당 `[mcp_servers.<이름>]`을 지우세요. |
 | Caps Lock 한영 전환 | `~/.local/bin/hangul-capslock uninstall`을 실행하세요. |
 | 덮개를 닫아도 에이전트 작업 계속 | 아래 명령을 실행하세요. |
@@ -156,6 +157,26 @@ rm ~/Library/LaunchAgents/local.agent-sleep-guard.plist ~/.local/bin/agent-sleep
 sudo pmset -a disablesleep 0 && pmset -g | grep -Eq 'SleepDisabled[[:space:]]+0$' \
   && sudo rm /etc/sudoers.d/agent-sleep-guard /Library/LaunchDaemons/local.agent-sleep-guard-reset.plist
 ```
+
+### macOS 기본 설정 복원
+
+키 반복 속도와 Finder 설정을 처음 저장한 값으로 되돌릴 수 있어요. [이 저장소가 관리하는 설정](.chezmoidata/macos.toml)만 복원해요. 처음에 값이 없던 항목은 삭제해요.
+
+> [!IMPORTANT]
+> 처음 저장한 뒤에 직접 바꾼 값도 덮어써요. 저장 기능을 쓰기 전에 이미 바뀐 값은 그 이전으로 되돌릴 수 없어요.
+
+1. `chezmoi init --prompt --apply`를 실행하세요. `macOS tweaks`에서 `Key repeat and Finder defaults` 선택을 해제하세요.
+2. 다음 명령으로 저장한 값을 복원하세요.
+
+   ```sh
+   "$(chezmoi source-path)/scripts/macos-defaults" restore
+   ```
+
+3. 로그아웃한 뒤 다시 로그인하세요.
+
+설정을 적용하기 전에 항목별로 값을 한 번씩 저장해요. 기본 저장 경로는 `~/.local/state/dotfiles/macos-defaults`예요. `XDG_STATE_HOME`을 지정했다면 `$XDG_STATE_HOME/dotfiles/macos-defaults`에 저장해요.
+
+### 개인 설정
 
 `~/.claude/CLAUDE.md`와 `~/.codex/AGENTS.md`에서는 `dotfiles:agent-instructions` 표시 사이만 이 저장소가 관리해요. 표시 밖에 쓴 개인 지침은 적용해도 그대로 남아요. `~/.claude/settings.json`에는 공통 키만 합치고, 플러그인과 모델 같은 개인 설정은 건드리지 않아요.
 

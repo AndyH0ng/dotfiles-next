@@ -35,7 +35,10 @@ export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always --icons=al
 # gh reads its own pager, not git's core.pager: use delta for `gh pr diff` too.
 # Other gh output passes through delta unchanged.
 export GH_PAGER=delta
-_cached_init fzf fzf --zsh
+# fzf restores ZLE options that zsh can't change without a terminal.
+if [[ -o zle && -t 0 && -t 1 ]]; then
+  _cached_init fzf fzf --zsh
+fi
 _cached_init atuin atuin init zsh
 
 # ---- aliases ----

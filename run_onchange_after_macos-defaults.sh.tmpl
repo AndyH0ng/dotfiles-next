@@ -1,8 +1,11 @@
 #!/bin/bash
-# Writes the defaults in .chezmoidata/macos.toml when "defaults" is picked.
-# Turning it off later keeps the values: macOS has no record of the old ones.
+# Save the original values before changing any preference.
 set -euo pipefail
 {{- if has "defaults" .macos }}
+# helper: {{ include "scripts/macos-defaults" | sha256sum }}
+{{-   range .macos_defaults }}
+"{{ $.chezmoi.sourceDir }}/scripts/macos-defaults" save {{ .domain }} {{ .key }}
+{{-   end }}
 {{-   range .macos_defaults }}
 {{-     $kind := kindOf .value }}
 defaults write {{ .domain }} {{ .key }} {{ if eq $kind "bool" }}-bool {{ .value }}{{ else if eq $kind "string" }}-string '{{ .value | replace "'" "'\\''" }}'{{ else if eq $kind "float64" }}-float {{ .value }}{{ else }}-int {{ .value }}{{ end }}
