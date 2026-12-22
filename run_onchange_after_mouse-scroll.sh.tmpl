@@ -1,0 +1,13 @@
+#!/bin/bash
+# Reverses and smooths wheel mouse scrolling when "mouse-scroll" is picked.
+# Turning it off later keeps it; `mouse-scroll uninstall` removes it.
+# picked: {{ has "mouse-scroll" .macos }}
+# script: {{ include "dot_local/bin/executable_mouse-scroll" | sha256sum }}
+# source: {{ include "dot_local/share/mouse-scroll/mouse-scroll.swift" | sha256sum }}
+set -euo pipefail
+# CI has no login session.
+# An if, not &&: as the last command a false test would fail the script.
+if [ -n "${CI:-}" ]; then exit 0; fi
+{{- if has "mouse-scroll" .macos }}
+"$HOME/.local/bin/mouse-scroll" install
+{{- end }}
